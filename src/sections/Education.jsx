@@ -11,7 +11,7 @@ const Education = () => {
   return (
     <section id="education" ref={ref} className="section">
       <div className="container-page">
-        <SectionHeading index="05" kicker="Learning" title="Education" />
+        <SectionHeading index="06" kicker="Learning" title="Education" />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           {/* Degree */}

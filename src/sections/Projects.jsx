@@ -15,7 +15,7 @@ const Projects = () => {
     <section id="projects" ref={ref} className="section">
       <div className="container-page">
         <SectionHeading
-          index="04"
+          index="05"
           kicker="Work"
           title="Selected Projects"
           aside="A few products I've designed, built and deployed, from a live AI video SaaS to RAG chatbots and real-time apps."

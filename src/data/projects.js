@@ -134,6 +134,34 @@ export const projects = [
     ],
     images: [smokescreen1, smokescreen2, smokescreen3, smokescreen4, smokescreen5, smokescreen6, smokescreen7, smokescreen8],
     imageCaption: 'SmokeScreen V2 screens: the live studio, sign-in, photo editing, voice cloning, plans, credits, rewards and upgrades.',
+    // Home page "Featured case study" (src/sections/Spotlight.jsx). Each chapter is one of the
+    // `features` above (matched by title), told in one line, with the V2 screens (indexes into
+    // `images`) that show it. `screens` names each image, in order.
+    spotlight: {
+      screens: ['Live studio', 'Sign-in', 'Photo editing', 'Voice cloning', 'Plans', 'Credits', 'Rewards', 'Upgrades'],
+      chapters: [
+        {
+          feature: 'Live AI Studio',
+          line: 'Webcam capture and real-time AI scene transformation, 16 scenes by plan, with MP4 recording and OBS capture of the AI output.',
+          images: [0, 1],
+        },
+        {
+          feature: 'AI Creative Tools',
+          line: 'AI photo editing with Google Gemini, photo-to-video through fal.ai, and voice cloning with MiniMax.',
+          images: [2, 3],
+        },
+        {
+          feature: 'Payments & Credit Billing',
+          line: 'Flutterwave card payments with signed webhook verification, USD and Naira pricing, and per-second credit metering during live sessions.',
+          images: [4, 5],
+        },
+        {
+          feature: 'Design, Testing & Deployment',
+          line: 'A dark creative-software design system, Jest + Supertest suites on GitHub Actions, the API on Railway and the website on Hostinger.',
+          images: [6, 7],
+        },
+      ],
+    },
     related: { label: 'My role at JayTech', to: '/jaytech' },
   },
   {
