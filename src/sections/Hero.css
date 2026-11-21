@@ -1,0 +1,37 @@
+/* Hero — helpers for the interactive title, the local-time chip and the "Now" roller. */
+
+/* Letters lean and stretch from their feet */
+[data-hero-title] .split-line > div {
+  transform-origin: 50% 88%;
+}
+
+/* Once every letter has landed (useHeroTitle sets data-live), the line masks stop clipping so
+   letters can lean, stretch and drift out of their line box. */
+[data-hero-title][data-live] .split-line-mask {
+  overflow: visible !important;
+}
+
+/* Scramble glyphs: the neon line flickers white, the white line flickers neon */
+[data-hero-title] .is-scrambling {
+  text-align: center;
+  color: #ededed;
+}
+[data-hero-title] [data-split]:nth-child(2) .is-scrambling {
+  color: #2ef06a;
+}
+
+/* Local-time chip: the colon ticks once a second, the ring breathes */
+@keyframes hero-clock-colon {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+.hero-clock-colon {
+  animation: hero-clock-colon 2s steps(1, end) infinite;
+}
+@keyframes hero-clock-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.hero-clock-ring {
+  animation: hero-clock-ring 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}

@@ -14,6 +14,12 @@ export const site = {
     company: 'JayTech Elite Firm',
     product: 'SmokeScreen V2',
     link: '/jaytech',
+    // The hero's "Now" roller cycles through these (*starred* words are highlighted)
+    highlights: [
+      'Full-Stack Developer at *JayTech Elite Firm*',
+      'Co-built *SmokeScreen V2*, a live AI video SaaS',
+      'Daily *production fixes* & client feedback rounds',
+    ],
   },
 }
 
