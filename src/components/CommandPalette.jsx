@@ -30,6 +30,7 @@ import {
   LayoutGrid,
   Mail,
   Search,
+  Sparkles,
   UserRound,
   Zap,
   ZapOff,
@@ -61,6 +62,7 @@ const sectionMeta = {
   'about-me': { icon: UserRound, desc: 'Background, approach and what I care about.' },
   stack: { icon: Layers, desc: 'The languages, frameworks and tools I work with.' },
   experience: { icon: BriefcaseBusiness, desc: 'Where I have worked, newest first.' },
+  spotlight: { icon: Sparkles, desc: 'SmokeScreen V2, the live AI video SaaS, screen by screen.' },
   projects: { icon: FolderGit2, desc: 'Selected projects, with a page for each one.' },
   education: { icon: GraduationCap, desc: 'Degree, certifications and open source.' },
   contact: { icon: Mail, desc: 'Email, socials and how to start a project together.' },
@@ -69,15 +71,26 @@ const sectionMeta = {
 const domainOf = (href) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 function buildCommands(reduced) {
-  const sections = navLinks.map((l, i) => ({
+  // Same order and numbers as the SectionHeading indexes on the home page (the hero is unnumbered)
+  const homeSections = [
+    ...navLinks.filter((l) => l.id !== 'contact'),
+    { label: 'Featured: SmokeScreen', id: 'spotlight' },
+    ...navLinks.filter((l) => l.id === 'contact'),
+  ]
+  const order = ['home', 'about-me', 'stack', 'experience', 'spotlight', 'projects', 'education', 'contact']
+  homeSections.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  // The hero and the contact footer carry no section number on the page
+  const numberOf = (id, i) => (id === 'home' ? 'SA' : id === 'contact' ? '@' : String(i).padStart(2, '0'))
+  const subOf = (id, i) => (id === 'home' ? 'Top of the page' : id === 'contact' ? 'Footer' : `Section ${numberOf(id, i)}`)
+  const sections = homeSections.map((l, i) => ({
     id: `section-${l.id}`,
     group: 'Navigate',
     kind: 'section',
     title: l.label,
-    sub: `Section ${String(i + 1).padStart(2, '0')}`,
-    keywords: `go jump scroll section ${l.id}`,
+    sub: subOf(l.id, i),
+    keywords: `go jump scroll section ${l.id}${l.id === 'spotlight' ? ' case study featured smokescreen' : ''}`,
     icon: sectionMeta[l.id]?.icon ?? House,
-    index: String(i + 1).padStart(2, '0'),
+    index: numberOf(l.id, i),
     desc: sectionMeta[l.id]?.desc,
     target: l.id,
   }))
