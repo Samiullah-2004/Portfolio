@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar'
 import Emailbar from '../components/Emailbar'
 import ScrollProgress from '../components/ScrollProgress'
 import Preloader from '../components/Preloader'
+import CommandPalette from '../components/CommandPalette'
 import Contact from '../sections/Contact'
 import { TransitionContext } from '../components/TransitionLink'
 import { scrollToTarget } from '../hooks/useLenis.jsx'
@@ -215,6 +216,7 @@ const RootLayout = () => {
       </main>
       <Contact />
       <MotionHint />
+      <CommandPalette />
 
       {/* Page transition curtain */}
       <div aria-hidden="true" data-curtain className="pointer-events-none fixed inset-0 z-[200]">

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ArrowUpRight, Copy, Check } from 'lucide-react'
+import { ArrowUpRight, Copy, Check, Search } from 'lucide-react'
 import { navLinks, site, socials } from '../data/site'
 import { socialIcon } from './BrandIcons'
 import { usePageTransition } from './TransitionLink'
 import { lockScroll, scrollToTarget } from '../hooks/useLenis.jsx'
 import { useCopyEmail } from '../hooks/useCopyEmail'
 import { MotionToggle } from './MotionControls'
+import { openCommandPalette, shortcutLabel } from './CommandPalette'
 
 gsap.registerPlugin(useGSAP)
 
@@ -122,7 +123,24 @@ const Navbar = () => {
             <span className="h-2 w-2 rounded-full bg-neon transition-transform duration-500 group-hover:scale-150" />
           </a>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Command palette: a pill with the shortcut on larger screens, an icon button on phones */}
+            <button
+              type="button"
+              onClick={(e) => {
+                setOpen(false)
+                openCommandPalette(e.currentTarget)
+              }}
+              aria-label="Search the site (command palette)"
+              aria-keyshortcuts="Control+K Meta+K /"
+              className="group grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-white backdrop-blur-md transition-colors duration-300 hover:border-neon hover:text-neon md:inline-flex md:h-auto md:w-auto md:items-center md:gap-2.5 md:py-[7px] md:pl-3.5 md:pr-[7px]"
+            >
+              <Search className="h-4 w-4 text-soft transition-colors duration-300 group-hover:text-neon" strokeWidth={2} />
+              <span className="hidden text-[13px] font-medium tracking-wide md:inline">Search</span>
+              <kbd className="hidden rounded-full border border-white/12 bg-white/[0.06] px-2 py-[3px] font-sans text-[11px] font-medium leading-none text-muted transition-colors duration-300 group-hover:border-neon/40 group-hover:text-neon md:inline">
+                {shortcutLabel}
+              </kbd>
+            </button>
             <button
               type="button"
               onClick={() => goToSection('contact')}
