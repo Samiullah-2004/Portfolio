@@ -133,10 +133,11 @@ const Cinematic = () => {
       )
       gsap.fromTo(
         q('[data-rail] > *'),
-        { x: -36, autoAlpha: 0 },
+        // opacity, not autoAlpha: the chapter buttons stay reachable by keyboard before the rail arrives
+        { x: -36, opacity: 0 },
         {
           x: 0,
-          autoAlpha: 1,
+          opacity: 1,
           ease: 'none',
           stagger: 0.12,
           scrollTrigger: { trigger: stage.current, start: 'top 70%', end: 'top 5%', scrub: 0.6 },
@@ -198,7 +199,7 @@ const Cinematic = () => {
         )
       }
 
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => update(tl.time()) })
+      const tl = gsap.timeline({ defaults: { ease: 'none' } })
       for (let i = 1; i < TOTAL; i++) {
         const at = i - 0.5
         tl.to(slides[i], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power2.inOut' }, at)
@@ -226,11 +227,23 @@ const Cinematic = () => {
       })
       update(0)
 
+      // Sync the rail and the frame's label from the timeline's actual time on every tick. The
+      // timeline's own onUpdate is not enough: ScrollTrigger renders it with events suppressed after
+      // jumps and refreshes (scroll restoration on Back, hash links, programmatic scrolls), which
+      // left the rail and label on chapter 1 while the frame showed a later screen.
+      let lastT = 0
+      const sync = () => {
+        const t = tl.time()
+        if (t !== lastT) update((lastT = t))
+      }
+      gsap.ticker.add(sync)
+
       goTo.current = (k) => {
         const t = k === 0 ? 0 : chapterSpan[k].first
         scrollToTarget(Math.ceil(st.start + ((st.end - st.start) * t) / TOTAL) + 2)
       }
       return () => {
+        gsap.ticker.remove(sync)
         goTo.current = () => {}
       }
     },
