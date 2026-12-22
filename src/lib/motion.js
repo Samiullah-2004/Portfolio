@@ -59,6 +59,8 @@ const subscribe = (cb) => {
   return () => listeners.delete(cb)
 }
 
+export const onMotion = subscribe
+
 /** React hook: re-renders when the visitor flips the switch. */
 export function useReducedMotion() {
   return useSyncExternalStore(subscribe, isReducedMotion, () => false)

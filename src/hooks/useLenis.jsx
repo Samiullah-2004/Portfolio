@@ -2,8 +2,7 @@
 /**
  * useLenis — one global smooth-scroll engine for the entire app.
  *
- * • Lenis drives the scroll; the GSAP ticker drives Lenis (no second rAF loop).
- * • lenis.on('scroll', ScrollTrigger.update) keeps every trigger in sync.
+ * • Lenis drives the scroll, from the site's single frame loop (lib/loop).
  * • When the visitor has switched animations off (lib/motion), Lenis is not created
  *   and native scroll takes over; flipping the switch creates/destroys it live.
  * • The instance is exposed through `globalLenis` (non-React code) and
@@ -13,11 +12,8 @@
 
 import Lenis from 'lenis'
 import { useEffect, useSyncExternalStore } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { onFrame } from '../lib/loop'
 import { isReducedMotion, useReducedMotion } from '../lib/motion'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export let globalLenis = null
 
@@ -30,7 +26,7 @@ const getSnapshot = () => globalLenis
 const notify = () => listeners.forEach((l) => l())
 
 // Height of the fixed header, so anchored sections don't sit underneath it.
-export const HEADER_OFFSET = 72
+export const HEADER_OFFSET = 76
 
 /** Scroll to a y position, an element, or an element id. */
 export function scrollToTarget(target, { immediate = false, offset = -HEADER_OFFSET, duration = 1.2 } = {}) {
@@ -73,12 +69,7 @@ export function LenisProvider({ children }) {
   const reduced = useReducedMotion()
 
   useEffect(() => {
-    ScrollTrigger.config({ ignoreMobileResize: true })
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
-    // Keep GSAP's lag smoothing: after a long frame animations pause briefly instead of
-    // jumping ahead and skipping frames.
-    gsap.ticker.lagSmoothing(500, 33)
-    document.fonts?.ready.then(() => ScrollTrigger.refresh())
   }, [])
 
   useEffect(() => {
@@ -88,7 +79,7 @@ export function LenisProvider({ children }) {
       lerp: 0.1, // momentum feel (lower = floatier)
       smoothWheel: true,
       syncTouch: false, // keep native momentum on touch devices
-      autoRaf: false, // driven by gsap.ticker below
+      autoRaf: false, // driven by onFrame below
       overscroll: false,
     })
 
@@ -97,12 +88,10 @@ export function LenisProvider({ children }) {
     if (import.meta.env.DEV) window.__lenis = lenis
     notify()
 
-    const tick = (time) => lenis.raf(time * 1000)
-    gsap.ticker.add(tick)
-    lenis.on('scroll', ScrollTrigger.update)
+    const stop = onFrame((time) => lenis.raf(time), 0)
 
     return () => {
-      gsap.ticker.remove(tick)
+      stop()
       lenis.destroy()
       globalLenis = null
       if (import.meta.env.DEV) delete window.__lenis

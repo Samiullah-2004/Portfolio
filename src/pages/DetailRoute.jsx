@@ -2,14 +2,15 @@ import { useParams } from 'react-router-dom'
 import DetailPage from './DetailPage'
 import NotFound from './NotFound'
 import { getProject, projects } from '../data/projects'
+import { site } from '../data/site'
 import { experiences, getExperience } from '../data/experience'
 
 const projectEntry = (p) => {
   const next = projects[(projects.indexOf(p) + 1) % projects.length]
   return {
     title: p.title,
+    pageTitle: `${p.title} by ${site.name}`,
     subtitle: p.subtitle,
-    label: p.label ?? `${p.type ?? 'Personal project'} · ${p.year}`,
     meta: [
       { label: 'Year', value: p.year },
       { label: 'Role', value: p.role },
@@ -35,8 +36,8 @@ const experienceEntry = (e) => {
   const next = experiences[(experiences.indexOf(e) + 1) % experiences.length]
   return {
     title: e.company,
-    subtitle: `${e.role} · ${e.period}`,
-    label: e.current ? 'Experience · Current role' : 'Experience',
+    pageTitle: `${site.name} at ${e.company}`,
+    subtitle: e.role,
     meta: e.meta,
     about: e.about,
     stack: e.stack,

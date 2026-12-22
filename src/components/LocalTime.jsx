@@ -18,12 +18,7 @@ const read = () => {
   }
 }
 
-/**
- * LocalTime — "Lahore, PK · 11:42 PM", the owner's local time (Asia/Karachi via Intl),
- * re-synced on every minute boundary and whenever the tab becomes visible again.
- * The dot is neon during Lahore daytime and dims at night; the colon ticks softly
- * (a CSS animation, which calm mode switches off).
- */
+/** The time in Lahore, kept in step with the minute. The star is saffron by day. */
 const LocalTime = ({ className = '', ...rest }) => {
   const [t, setT] = useState(read)
 
@@ -49,25 +44,17 @@ const LocalTime = ({ className = '', ...rest }) => {
   const label = `Local time in Lahore, Pakistan: ${t.hm[0]}:${t.hm[1]} ${t.period}`
 
   return (
-    <span
-      className={`inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[12px] text-[#cfcfcf] backdrop-blur-md sm:text-[13px] ${className}`}
-      title="Local time in Lahore (PKT, UTC+5)"
-      {...rest}
-    >
-      <span aria-hidden="true" className="relative flex h-2 w-2 items-center justify-center">
-        <span className={`h-2 w-2 rounded-full transition-colors duration-700 ${t.daytime ? 'bg-neon' : 'bg-white/35'}`} />
-        <span className={`hero-clock-ring absolute inset-[-3px] rounded-full border ${t.daytime ? 'border-neon/40' : 'border-white/20'}`} />
-      </span>
+    <p className={`flex items-center gap-3 text-[1.05rem] ${className}`} {...rest}>
+      <span className={`star h-4 w-4 ${t.daytime ? 'bg-saffron' : 'bg-[#0f42cf]'}`} />
       <span className="sr-only">{label}</span>
-      <span aria-hidden="true" className="whitespace-nowrap">
-        Lahore, PK <span className="mx-1 text-white/25">·</span>
-        <time dateTime={t.iso} className="tabular-nums text-white">
-          {t.hm[0]}
-          <span className="hero-clock-colon">:</span>
-          {t.hm[1]} <span className="text-muted">{t.period}</span>
-        </time>
+      <span aria-hidden="true">
+        It's{' '}
+        <time dateTime={t.iso} className="font-semibold tabular-nums">
+          {t.hm[0]}:{t.hm[1]} {t.period}
+        </time>{' '}
+        in Lahore right now
       </span>
-    </span>
+    </p>
   )
 }
 

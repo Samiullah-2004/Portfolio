@@ -1,12 +1,12 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import RootLayout from './layout/RootLayout'
-import HomePage from './pages/HomePage'
+import { playIntro } from './lib/intro'
+import { startWall } from './lib/wall'
 import AllProjects from './pages/AllProjects'
 import DetailRoute from './pages/DetailRoute'
+import HomePage from './pages/HomePage'
 import NotFound from './pages/NotFound'
-import GlassCursor from './components/GlassCursor'
-import GridBackground from './components/background/GridBackground'
 
 // Router at module scope — never recreated on re-renders.
 // Every project / experience lives at /:slug (e.g. /smokescreen, /chatspark, /jaytech).
@@ -27,27 +27,18 @@ const router = createBrowserRouter([
 ])
 
 const App = () => {
-  // index.html paints a static boot screen until React is on screen. Remove it here (after the
-  // first commit, when the preloader — if any — is already painted) rather than inside the
-  // preloader, so every render path clears it, including the router's error page.
-  useLayoutEffect(() => {
-    document.getElementById('boot')?.remove()
+  const canvas = useRef(null)
+  useEffect(() => {
+    // both run once per page load, however often this mounts
+    startWall(canvas.current)
+    playIntro()
   }, [])
 
   return (
-  <>
-    {/* Animated grid background + vignette, fixed behind every page */}
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
-      <GridBackground />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,10,10,0)_0%,rgba(10,10,10,0.45)_65%,rgba(10,10,10,0.85)_100%)]" />
-    </div>
-
-    <GlassCursor />
-
-    <div className="relative z-10 text-white">
+    <>
+      <canvas ref={canvas} id="wall" aria-hidden="true" />
       <RouterProvider router={router} />
-    </div>
-  </>
+    </>
   )
 }
 

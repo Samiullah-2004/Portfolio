@@ -1,56 +1,55 @@
-import { useRef } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import HoverList from '../components/HoverList'
-import { Spinner } from '../components/SectionHeading'
-import { usePageTransition } from '../components/TransitionLink'
-import { useReveal } from '../hooks/useReveal'
+import { useRef, useState } from 'react'
+import BackLink from '../components/BackLink'
+import Heading from '../components/Heading'
+import { TLink } from '../components/TransitionLink'
+import WallSlot from '../components/WallSlot'
+import { projects } from '../data/projects'
+import { useCurrent } from '../hooks/useCurrent'
+import { site } from '../data/site'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { projects, toListItem } from '../data/projects'
-
-const items = projects.map(toListItem)
 
 const AllProjects = () => {
   const ref = useRef(null)
-  const { go } = usePageTransition()
-  useReveal(ref)
-  useDocumentTitle('All Projects')
+  const current = useCurrent(ref, [50, 66])
+  const [hovered, setHovered] = useState(null)
+  const shown = projects[hovered ?? current]
+  useDocumentTitle(`All projects by ${site.name}`)
 
   return (
-    <section ref={ref} className="pb-10 pt-28 md:pt-36">
-      <div className="container-page">
-        <button
-          type="button"
-          data-reveal="fade"
-          onClick={() => go(-1)}
-          className="group mb-10 inline-flex items-center gap-2 text-[14px] text-muted transition-colors duration-300 hover:text-neon"
-        >
-          <span className="grid h-9 w-9 place-items-center rounded-full border border-white/15 transition-colors duration-300 group-hover:border-neon">
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-          </span>
-          Back
-        </button>
-
-        <p data-reveal="fade" className="eyebrow mb-5 flex items-center gap-3">
-          <span className="text-neon">{String(projects.length).padStart(2, '0')}</span>
-          <span className="h-px w-8 bg-white/20" />
-          Archive
+    <div className="pt-[92px] lg:pt-[110px]">
+      <div className="wrap">
+        <BackLink />
+        <Heading as="h1" className="mt-3 text-[clamp(2.8rem,8vw,7rem)] font-extrabold">
+          All projects
+        </Heading>
+        <p className="mt-4 max-w-xl text-[1.15rem] text-soft">
+          Everything I've built, from client work and AI products to the small apps where I learned the basics.
         </p>
-        <div className="flex items-center gap-4">
-          <span data-reveal="fade">
-            <Spinner className="h-10 w-10 md:h-14 md:w-14" />
-          </span>
-          <h1 data-split="chars" className="font-anton text-[clamp(3rem,10vw,8rem)] uppercase leading-[0.92] tracking-tight text-white">
-            All Projects
-          </h1>
-        </div>
-        <p data-reveal className="mb-14 mt-6 max-w-2xl text-[16px] leading-relaxed text-muted md:mb-20 md:text-[17px]">
-          Everything I've built, from client SaaS and AI products to real-time experiments and the small apps where I
-          learned the fundamentals.
-        </p>
-
-        <HoverList items={items} />
       </div>
-    </section>
+
+      <div ref={ref} className="wrap mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground px-[clamp(0.6rem,3vw,3rem)] py-3 lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent lg:p-0">
+          <WallSlot mode="panel" image={shown.images[0]} front label={`${shown.title} screenshot`} className="mx-auto aspect-[16/9] w-full max-lg:max-w-[calc(46svh*16/9)]" />
+        </div>
+        <ul className="pb-[24svh] lg:py-[16vh]" onPointerLeave={() => setHovered(null)}>
+          {projects.map((p, i) => (
+            <li key={p.slug} data-step={i} className="border-t border-line last:border-b">
+              <TLink
+                to={`/${p.slug}`}
+                onPointerMove={(e) => e.pointerType === 'mouse' && setHovered(i)}
+                onFocus={() => setHovered(i)}
+                onBlur={() => setHovered(null)}
+                className="block py-6 lg:py-7"
+              >
+                <h2 className={`text-[clamp(1.6rem,3vw,2.5rem)] transition-colors duration-300 ${shown === p ? 'text-lapis' : ''}`}>{p.title}</h2>
+                <p className="mt-1.5 text-[1.08rem]">{p.subtitle}</p>
+                <p className="mt-1.5 text-[1rem] text-soft">{p.tags.join(', ')}</p>
+              </TLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }
 

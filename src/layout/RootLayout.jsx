@@ -1,46 +1,31 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Navbar from '../components/Navbar'
-import Emailbar from '../components/Emailbar'
-import ScrollProgress from '../components/ScrollProgress'
-import Preloader from '../components/Preloader'
 import CommandPalette from '../components/CommandPalette'
-import Contact from '../sections/Contact'
+import { MotionHint } from '../components/MotionHint'
+import Nav from '../components/Nav'
 import { TransitionContext } from '../components/TransitionLink'
-import { scrollToTarget } from '../hooks/useLenis.jsx'
-import { isReducedMotion } from '../lib/motion'
-import { MotionHint } from '../components/MotionControls'
-import { site } from '../data/site'
-import { holdRevealsFor } from '../lib/intro'
-import { getProject } from '../data/projects'
+import WhatsAppStar from '../components/WhatsApp'
 import { getExperience } from '../data/experience'
-
-gsap.registerPlugin(ScrollTrigger)
-
-const curtainLabel = (pathname) => {
-  if (pathname === '/') return 'Home'
-  if (pathname === '/all-projects') return 'All Projects'
-  const slug = pathname.replace(/^\/+|\/+$/g, '')
-  return getProject(slug)?.title ?? getExperience(slug)?.company ?? ''
-}
+import { getProject } from '../data/projects'
+import { site } from '../data/site'
+import { scrollToTarget } from '../hooks/useLenis.jsx'
+import { setOpen } from '../lib/intro'
+import { isReducedMotion } from '../lib/motion'
+import { coverPage, uncoverPage, wallOn } from '../lib/wall'
+import Contact from '../sections/Contact'
 
 const RootLayout = () => {
   const location = useLocation()
   const navType = useNavigationType()
   const navigate = useNavigate()
 
-  const greenRef = useRef(null)
-  const darkRef = useRef(null)
-  const labelRef = useRef(null)
   const busy = useRef(false)
   const covered = useRef(false)
   const positions = useRef(new Map())
   const currentKey = useRef(location.key)
   const firstLoad = useRef(true)
   const failsafe = useRef(0)
-  const [label, setLabel] = useState('')
+  const [veil, setVeil] = useState(false)
 
   // ── Remember the scroll position of every history entry ──────────────────
   useEffect(() => {
@@ -59,56 +44,50 @@ const RootLayout = () => {
     }
   }, [])
 
-  // ── Curtain: cover → navigate → (new page renders) → reveal ──────────────
+  // ── Page change: tiles cover the window → navigate → tiles fly to the new page ──────────
   const reveal = useCallback(() => {
     window.clearTimeout(failsafe.current)
     covered.current = false // lifting now; a second call must not start another lift
-    gsap
-      .timeline({
-        defaults: { ease: 'power4.inOut' },
-        onComplete: () => {
-          gsap.set([greenRef.current, darkRef.current], { visibility: 'hidden' })
-          busy.current = false
-        },
+    busy.current = false
+    // two frames, so the new page is laid out and its slots are where they will be
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        uncoverPage()
+        setVeil(false)
+        window.setTimeout(() => setOpen(true), 180)
       })
-      .to(labelRef.current, { yPercent: -60, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, 0.05)
-      .to(darkRef.current, { yPercent: -100, duration: 0.75 }, 0.2)
-      .to(greenRef.current, { yPercent: -100, duration: 0.75 }, 0.32)
+    )
   }, [])
 
-  const cover = useCallback((text, after) => {
-    if (busy.current) return
-    if (isReducedMotion()) {
+  const cover = useCallback(
+    async (after) => {
+      if (busy.current) return
+      if (isReducedMotion()) {
+        after()
+        return
+      }
+      busy.current = true
+      if (wallOn()) await coverPage()
+      else {
+        setVeil(true)
+        await new Promise((r) => setTimeout(r, 470))
+      }
+      covered.current = true
+      setOpen(false)
       after()
-      return
-    }
-    busy.current = true
-    setLabel(text)
-    gsap
-      .timeline({
-        defaults: { ease: 'power4.inOut' },
-        onComplete: () => {
-          covered.current = true
-          holdRevealsFor(550)
-          after()
-          // If the navigation never lands (it always should), don't leave the curtain down
-          window.clearTimeout(failsafe.current)
-          failsafe.current = window.setTimeout(() => covered.current && reveal(), 2000)
-        },
-      })
-      .set([greenRef.current, darkRef.current], { yPercent: 100, visibility: 'visible' })
-      .set(labelRef.current, { yPercent: 60, autoAlpha: 0 })
-      .to(greenRef.current, { yPercent: 0, duration: 0.6 })
-      .to(darkRef.current, { yPercent: 0, duration: 0.6 }, '-=0.45')
-      .to(labelRef.current, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'expo.out' }, '-=0.25')
-  }, [reveal])
+      // If the navigation never lands (it always should), don't leave the page covered
+      window.clearTimeout(failsafe.current)
+      failsafe.current = window.setTimeout(() => covered.current && reveal(), 2000)
+    },
+    [reveal]
+  )
 
   const go = useCallback(
     (to) => {
       if (to === -1) {
         const idx = window.history.state?.idx ?? 0
         if (idx > 0) {
-          cover('', () => navigate(-1))
+          cover(() => navigate(-1))
           return
         }
         to = '/'
@@ -126,12 +105,12 @@ const RootLayout = () => {
         if (!id || !scrollToTarget(id)) scrollToTarget(0)
         return
       }
-      cover(curtainLabel(url.pathname), () => navigate(url.pathname + url.hash))
+      cover(() => navigate(url.pathname + url.hash))
     },
     [cover, location.pathname, navigate]
   )
 
-  // ── After every navigation: restore / reset scroll, refresh triggers, lift the curtain
+  // ── After every navigation: restore / reset scroll, uncover
   useLayoutEffect(() => {
     currentKey.current = location.key
     const id = decodeURIComponent(location.hash.slice(1))
@@ -146,12 +125,10 @@ const RootLayout = () => {
     apply()
 
     const raf = requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
       if (settle) apply()
     })
     // Late layout (fonts, images) can still move anchors — re-apply while the curtain is up
     const timer = setTimeout(() => {
-      ScrollTrigger.refresh()
       if (settle && (saved != null || id)) apply()
     }, 300)
 
@@ -202,34 +179,21 @@ const RootLayout = () => {
     <TransitionContext.Provider value={ctx}>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[400] focus:rounded-full focus:bg-neon focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-black"
+        className="cut sr-only bg-[#0f42cf] font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:px-5 focus:py-3"
       >
         Skip to content
       </a>
-      <Preloader />
-      <Navbar />
-      <Emailbar />
-      <ScrollProgress />
-
-      <main id="main">
-        <Outlet />
-      </main>
-      <Contact />
+      <Nav />
+      <div className="relative z-[2]">
+        <main id="main" tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+        <Contact />
+      </div>
+      <WhatsAppStar />
       <MotionHint />
       <CommandPalette />
-
-      {/* Page transition curtain */}
-      <div aria-hidden="true" data-curtain className="pointer-events-none fixed inset-0 z-[200]">
-        <div ref={greenRef} className="invisible absolute inset-0 bg-neon" />
-        <div ref={darkRef} className="invisible absolute inset-0 flex items-center justify-center overflow-hidden bg-[#0c0c0c]">
-          <span
-            ref={labelRef}
-            className="px-6 text-center font-anton text-[clamp(2.5rem,9vw,7rem)] uppercase leading-none tracking-tight text-white"
-          >
-            {label}
-          </span>
-        </div>
-      </div>
+      <div aria-hidden="true" data-on={veil} className="veil tile-pattern" />
     </TransitionContext.Provider>
   )
 }

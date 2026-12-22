@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { site } from '../data/site'
 
-const DEFAULT_TITLE = `${site.name} — ${site.role}`
+// Keep these in step with scripts/seo-pages.js, which writes the same titles into the static HTML.
+const HOME = `${site.name}, Full-Stack Developer in Lahore, Pakistan`
 
-/** Sets the browser tab title for the current page ("ChatSpark AI — Samiullah Akram"). */
-export function useDocumentTitle(title) {
+/** Sets the browser tab title; without one it is the home page's. */
+export function useDocumentTitle(title = HOME) {
   useEffect(() => {
-    document.title = title ? `${title} — ${site.name}` : DEFAULT_TITLE
+    document.title = title
   }, [title])
 }

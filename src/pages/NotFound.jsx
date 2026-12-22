@@ -1,30 +1,28 @@
-import { useRef } from 'react'
-import { useReveal } from '../hooks/useReveal'
+import Heading from '../components/Heading'
+import { TLink } from '../components/TransitionLink'
+import WallSlot from '../components/WallSlot'
+import { site } from '../data/site'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { ButtonLink } from '../components/Buttons'
 
 const NotFound = () => {
-  const ref = useRef(null)
-  useReveal(ref)
-  useDocumentTitle('Page not found')
-
+  useDocumentTitle(`Page not found, ${site.name}`)
   return (
-    <section ref={ref} className="flex min-h-[85svh] items-center pt-28">
-      <div className="container-page">
-        <p data-reveal="fade" className="eyebrow">Error 404</p>
-        <h1 data-split="chars" className="mt-4 font-anton text-[clamp(4rem,18vw,13rem)] uppercase leading-[0.9] tracking-tight text-white">
-          Lost<span className="text-neon">?</span>
-        </h1>
-        <p data-reveal className="mt-6 max-w-md text-[17px] leading-relaxed text-muted">
-          This page doesn't exist, or it has moved. Let's get you back to the good stuff.
-        </p>
-        <div data-reveal className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink to="/">Back home</ButtonLink>
-          <ButtonLink to="/all-projects" variant="ghost">
-            Browse projects
-          </ButtonLink>
+    <section className="wrap flex min-h-svh flex-col justify-center gap-8 pt-[92px] lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
+      <div>
+        <Heading as="h1" className="text-[clamp(2.6rem,6vw,5rem)] font-extrabold">
+          This page isn't here
+        </Heading>
+        <p className="mt-5 max-w-md text-[1.15rem] text-soft">The address may have changed, or it has a typo in it.</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <TLink to="/" className="btn btn-main">
+            Go to the home page
+          </TLink>
+          <TLink to="/all-projects" className="btn btn-line">
+            See all projects
+          </TLink>
         </div>
       </div>
+      <WallSlot mode="word" text="404" label="Tiles spelling 404" className="aspect-[16/9] w-full" />
     </section>
   )
 }

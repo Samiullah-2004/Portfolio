@@ -9,6 +9,7 @@ import {
   Clapperboard,
   Cloud,
   Code,
+  Cpu,
   CreditCard,
   Database,
   Gamepad2,
@@ -26,6 +27,7 @@ import {
   Receipt,
   RefreshCw,
   Search,
+  Server,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
@@ -58,6 +60,10 @@ import comptoir3 from '../assets/images/projects/comptoir-3.webp'
 import comptoir4 from '../assets/images/projects/comptoir-4.webp'
 import comptoir5 from '../assets/images/projects/comptoir-5.webp'
 import comptoir6 from '../assets/images/projects/comptoir-6.webp'
+import toolbox1 from '../assets/images/projects/toolbox-1.webp'
+import toolbox2 from '../assets/images/projects/toolbox-2.webp'
+import toolbox3 from '../assets/images/projects/toolbox-3.webp'
+import toolbox4 from '../assets/images/projects/toolbox-4.webp'
 import billmate from '../assets/images/projects/billmate.webp'
 import resumeforge from '../assets/images/projects/resumeforge.webp'
 import stowe from '../assets/images/projects/stowe.webp'
@@ -92,7 +98,7 @@ export const projects = [
     ],
     stats: [
       { value: '35+', label: 'Pages designed & built' },
-      { value: '16', label: 'Live AI scenes' },
+      { value: '20', label: 'Live AI scenes' },
       { value: '3', label: 'AI creative tools' },
       { value: 'USD · NGN', label: 'Two-currency billing' },
     ],
@@ -104,7 +110,7 @@ export const projects = [
       {
         icon: Webcam,
         title: 'Live AI Studio',
-        desc: 'Webcam capture and real-time AI scene transformation (16 scenes by plan) with editable, debounced prompts, plus recording as MP4, screenshots and OBS capture of the AI output. A hardened Go Live flow uses short-lived provider tokens, connection retries and a photo fallback.',
+        desc: 'Webcam capture and real-time AI scene transformation (20 scenes) with editable, debounced prompts, plus recording as MP4, screenshots and OBS capture of the AI output. A hardened Go Live flow uses short-lived provider tokens, connection retries and a photo fallback.',
       },
       {
         icon: CreditCard,
@@ -142,7 +148,7 @@ export const projects = [
       chapters: [
         {
           feature: 'Live AI Studio',
-          line: 'Webcam capture and real-time AI scene transformation, 16 scenes by plan, with MP4 recording and OBS capture of the AI output.',
+          line: 'Webcam capture and real-time AI scene transformation, 20 scenes, with MP4 recording and OBS capture of the AI output.',
           images: [0, 1],
         },
         {
@@ -163,6 +169,40 @@ export const projects = [
       ],
     },
     related: { label: 'My role at JayTech', to: '/jaytech' },
+  },
+  {
+    slug: 'toolbox',
+    title: 'Toolbox',
+    subtitle: '35 free PDF, video, audio and image tools',
+    type: 'University project',
+    featured: true,
+    ai: true,
+    year: '2026',
+    role: 'Full-Stack Developer',
+    repo: 'https://github.com/Samiullah-2004/Toolbox',
+    tags: ['Next.js', 'TypeScript', 'Rust', 'WebAssembly', 'Python', 'FastAPI'],
+    stack: [
+      'Next.js', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Rust', 'WebAssembly', 'Web Workers', 'ffmpeg.wasm',
+      'pdf.js', 'Transformers.js', 'MediaRecorder', 'Python', 'FastAPI', 'Tesseract OCR', 'OpenCV', 'Whisper',
+      'Supabase', 'Upstash Redis', 'Docker', 'Vitest', 'pytest',
+    ],
+    stats: [
+      { value: '35', label: 'Free tools' },
+      { value: '0', label: 'Sign-ups needed' },
+      { value: '1 hour', label: 'Until uploaded files are deleted' },
+      { value: 'Urdu + English', label: 'Text read from scans' },
+    ],
+    about: [
+      'A free, private website with 35 tools for everyday files: merge and compress PDFs, convert iPhone videos and photos, turn a lecture into a WhatsApp voice note, or read Urdu text from a scan. I built it as a semester project for students and everyday users in Pakistan.',
+      'Most tools run inside the browser, so files never leave the device. Merging and splitting PDFs runs on a small Rust engine compiled to WebAssembly, inside a Web Worker. Heavier jobs such as OCR, speech to text and noise removal run on a Python server, and uploaded files are deleted after an hour.',
+    ],
+    features: [
+      { icon: Cpu, title: 'Rust in the browser', desc: 'Merge, split, reorder and rotate run on a Rust PDF engine compiled to WebAssembly, in a Web Worker, so the page stays smooth and nothing is uploaded.' },
+      { icon: BrainCircuit, title: 'AI on the device', desc: 'Background removal and passport photos find the subject with a model that runs in the browser through Transformers.js.' },
+      { icon: Server, title: 'Python tool server', desc: 'A FastAPI server handles Urdu and English OCR, document scanning, auto-redaction, subtitles, speech to text and PDF to Word or Excel.' },
+      { icon: PlugZap, title: 'Jugaad Mode', desc: 'Ready-made chains of tools, such as selfie to clean background to passport photo. Each result is carried straight into the next tool.' },
+    ],
+    images: [toolbox1, toolbox2, toolbox3, toolbox4],
   },
   {
     slug: 'chatspark',
@@ -436,13 +476,3 @@ export const projects = [
 export const featuredProjects = projects.filter((p) => p.featured)
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug)
-
-/** Shape a project for the editorial HoverList (home + All Projects). */
-export const toListItem = (p) => ({
-  key: p.slug,
-  to: `/${p.slug}`,
-  title: p.title,
-  meta: p.tags,
-  image: p.images[0],
-  badge: p.label ? p.label.split(' · ')[0] : undefined,
-})

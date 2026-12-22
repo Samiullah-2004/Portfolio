@@ -1,0 +1,185 @@
+// Connects the page to the 3D tile wall (src/three/engine.js).
+//
+// Sections register "slots": an element plus the shape the tiles should take there. Every frame
+// the slot the visitor is looking at wins, and the tiles fly to it. three.js is loaded on demand;
+// if it can't run, `html[data-wall="off"]` shows each slot's plain image instead.
+
+import { onFrame } from './loop'
+import { isReducedMotion, onMotion } from './motion'
+import { getTheme, onTheme } from './theme'
+
+const root = document.documentElement
+const slots = new Set()
+let engine = null
+let active = null
+let held = true // covering the page (intro or page change): ignore slots
+let stop = null
+
+let settle
+/** Resolves with true when the 3D wall is running, false when this device can't show it. */
+export const wallReady = new Promise((resolve) => (settle = resolve))
+export const wallOn = () => !!engine && !off
+
+const COVER = { mode: 'cover', opts: {} }
+
+// Does the page need to show plain images right now? (No 3D here, or the graphics card gave up.)
+let off = false
+const offListeners = new Set()
+export const isWallOff = () => off
+export const onWallOff = (cb) => {
+  offListeners.add(cb)
+  return () => offListeners.delete(cb)
+}
+const setOff = (next) => {
+  off = next
+  root.dataset.wall = next ? 'off' : 'on'
+  offListeners.forEach((l) => l())
+}
+
+const fail = () => {
+  engine = null
+  stop?.()
+  delete root.dataset.wallFront
+  setOff(true)
+  settle(false)
+}
+
+const setFront = (front) => {
+  if (front) root.dataset.wallFront = front
+  else delete root.dataset.wallFront
+}
+
+// ── Which slot is being looked at? ─────────────────────────────────────────
+const score = (slot, vh) => {
+  const b = slot.el.getBoundingClientRect()
+  if (!b.width || !b.height) return -1
+  const seen = Math.min(b.bottom, vh) - Math.max(b.top, 0)
+  if (seen <= 0) return -1
+  const share = seen / Math.min(b.height, vh)
+  const off = Math.abs(b.top + b.height / 2 - vh / 2) / vh
+  return share - off * 0.35
+}
+
+const pick = (force) => {
+  const vh = window.innerHeight
+  let best = null
+  let bestScore = 0.12
+  for (const slot of slots) {
+    let s = score(slot, vh)
+    if (slot === active) s += 0.12 // don't flicker between two equally visible slots
+    if (s > bestScore) {
+      bestScore = s
+      best = slot
+    }
+  }
+  if (!best && force) {
+    let near = Infinity
+    for (const slot of slots) {
+      const b = slot.el.getBoundingClientRect()
+      const d = Math.abs(b.top + b.height / 2 - vh / 2)
+      if (b.width && d < near) {
+        near = d
+        best = slot
+      }
+    }
+  }
+  return best
+}
+
+const moveTo = (slot, move) => {
+  active = slot
+  engine.goTo(slot, move)
+  if (!held) setFront(slot.opts.front ? 'slot' : null)
+}
+
+const step = (_, dt) => {
+  if (!engine) return
+  if (!held) {
+    const next = pick(false)
+    if (next && next !== active) moveTo(next)
+  }
+  engine.frame(dt)
+}
+
+// ── Slots ──────────────────────────────────────────────────────────────────
+export function addSlot(slot) {
+  slots.add(slot)
+  if (slot.opts.image) engine?.preload(slot.opts.image)
+  return () => {
+    slots.delete(slot)
+    if (active === slot) active = null
+  }
+}
+
+export function updateSlot(slot, mode, opts) {
+  slot.mode = mode
+  slot.opts = opts
+  if (slot === active) engine?.refresh()
+}
+
+export const preloadImage = (src) => src && engine?.preload(src)
+export const spinGlobe = (px) => engine?.spinBy(px)
+
+// ── Covering the page ──────────────────────────────────────────────────────
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/** Fill the window with tiles, in front of everything. */
+export async function coverPage({ instant = false } = {}) {
+  if (!engine) return
+  held = true
+  active = null
+  setFront('all')
+  engine.goTo({ ...COVER }, { instant, duration: 0.62, spread: 0.32, from: 'edge' })
+  if (!instant) await wait(960)
+}
+
+let frontTimer = 0
+/** Let the tiles fly off to whichever slot is on screen. */
+export function uncoverPage({ duration = 1.25, spread = 0.65 } = {}) {
+  held = false
+  if (!engine) return
+  const slot = pick(true)
+  if (slot) {
+    moveTo(slot, { duration, spread, from: 'centre' })
+    setFront('all')
+    clearTimeout(frontTimer)
+    frontTimer = setTimeout(() => !held && setFront(active?.opts.front ? 'slot' : null), (duration * 0.62 + spread * 0.5) * 1000)
+  } else setFront(null)
+}
+
+// ── Start ──────────────────────────────────────────────────────────────────
+let started = false
+export async function startWall(canvas) {
+  if (started) return
+  started = true
+  try {
+    if (new URLSearchParams(location.search).has('no3d')) throw new Error('3D switched off in the address')
+    const { createEngine } = await import('../three/engine')
+    const small = Math.min(window.innerWidth, window.innerHeight) < 600
+    engine = createEngine(canvas, { small, theme: getTheme(), calm: isReducedMotion(), onFail: fail, onLost: () => setOff(true), onRestored: () => setOff(false) })
+  } catch (err) {
+    if (import.meta.env.DEV) console.info('3D wall unavailable:', err)
+    fail()
+    return
+  }
+  setOff(false)
+  if (import.meta.env.DEV || location.search.includes('debug')) window.__wall = engine
+  engine.goTo({ ...COVER }, { instant: true })
+  onTheme((t) => engine?.setTheme(t))
+  onMotion(() => engine?.setCalm(isReducedMotion()))
+
+  const mouse = window.matchMedia('(hover: hover) and (pointer: fine)')
+  window.addEventListener('pointermove', (e) => mouse.matches && e.pointerType !== 'touch' && engine?.setPointer(e.clientX, e.clientY, true), { passive: true })
+  root.addEventListener('pointerleave', () => engine?.setPointer(0, 0, false))
+  window.addEventListener('blur', () => engine?.setPointer(0, 0, false))
+  window.addEventListener('click', (e) => {
+    if (held || !engine) return
+    if (e.target.closest?.('a, button, input, textarea, select, label, [role="dialog"], [data-no-tap]')) return
+    engine.tap(e.clientX, e.clientY)
+  })
+  document.addEventListener('visibilitychange', () => engine?.wake())
+  window.addEventListener('resize', () => engine?.wake())
+
+  stop = onFrame(step, 20)
+  settle(true)
+}

@@ -7,6 +7,9 @@ export const site = {
   tagline: 'AI-SaaS & Real-Time Systems',
   location: 'Lahore, Pakistan',
   email: 'samiullah.akram.3009@gmail.com',
+  // International format, digits only (what wa.me links need)
+  whatsapp: '923124274128',
+  phone: '+92 312 4274128',
   url: 'https://samiullah-portfolio-orpin.vercel.app',
   availability: 'Available for remote & freelance work',
   current: {
@@ -14,12 +17,6 @@ export const site = {
     company: 'JayTech Elite Firm',
     product: 'SmokeScreen V2',
     link: '/jaytech',
-    // The hero's "Now" roller cycles through these (*starred* words are highlighted)
-    highlights: [
-      'Full-Stack Developer at *JayTech Elite Firm*',
-      'Co-built *SmokeScreen V2*, a live AI video SaaS',
-      'Daily *production fixes* & client feedback rounds',
-    ],
   },
 }
 
@@ -29,13 +26,15 @@ export const socials = [
   { id: 'upwork', label: 'Upwork', href: 'https://www.upwork.com/freelancers/~01ffa5cf678d8eff63' },
 ]
 
+/** A link that opens a WhatsApp chat with me, with the first message already typed. */
+export const whatsappLink = (text = "Hi Samiullah, I saw your portfolio and I'd like to talk.") =>
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
+
 // Sections on the home page, in order. `id` must match the section's DOM id.
 export const navLinks = [
-  { label: 'Home', id: 'home' },
-  { label: 'About', id: 'about-me' },
+  { label: 'Work', id: 'projects' },
   { label: 'Stack', id: 'stack' },
   { label: 'Experience', id: 'experience' },
-  { label: 'Projects', id: 'projects' },
-  { label: 'Education', id: 'education' },
+  { label: 'About', id: 'about-me' },
   { label: 'Contact', id: 'contact' },
 ]

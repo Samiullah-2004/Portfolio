@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Samiullah Akram — Full-Stack Developer</title>
+    <title>Samiullah Akram, Full-Stack Developer in Lahore, Pakistan</title>
     <meta
       name="description"
-      content="Samiullah Akram is a Full-Stack Developer building AI-powered SaaS, real-time systems and payment-ready web apps with React, Next.js, TypeScript, Node.js and PostgreSQL."
+      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
     />
     <meta name="author" content="Samiullah Akram" />
-    <meta name="theme-color" content="#0a0a0b" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#edf1f8" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://samiullah-portfolio-orpin.vercel.app/" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -19,96 +19,146 @@
 
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Samiullah Akram" />
-    <meta property="og:title" content="Samiullah Akram — Full-Stack Developer" />
+    <meta property="og:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       property="og:description"
-      content="AI-powered SaaS, real-time systems and payment-ready web apps, designed, built and shipped end to end."
+      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
     />
     <meta property="og:url" content="https://samiullah-portfolio-orpin.vercel.app/" />
     <meta property="og:image" content="https://samiullah-portfolio-orpin.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Samiullah Akram, full-stack developer, over blue star-and-cross tilework" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Samiullah Akram — Full-Stack Developer" />
+    <meta name="twitter:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       name="twitter:description"
-      content="AI-powered SaaS, real-time systems and payment-ready web apps, designed, built and shipped end to end."
+      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
     />
     <meta name="twitter:image" content="https://samiullah-portfolio-orpin.vercel.app/og-image.png" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Samiullah Akram",
-        "jobTitle": "Full-Stack Developer",
-        "email": "mailto:samiullah.akram.3009@gmail.com",
-        "url": "https://samiullah-portfolio-orpin.vercel.app/",
-        "address": { "@type": "PostalAddress", "addressLocality": "Lahore", "addressCountry": "PK" },
-        "sameAs": [
-          "https://github.com/Samiullah-2004",
-          "https://www.linkedin.com/in/samiullah-akram-a28461404/",
-          "https://www.upwork.com/freelancers/~01ffa5cf678d8eff63"
-        ]
-      }
+    <link rel="preload" href="/fonts/kufam.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Opening screen: painted before any JavaScript arrives, lifted by src/lib/intro.js -->
+    <script>
+      try {
+        if (localStorage.getItem('sa-theme') === 'night') {
+          document.documentElement.dataset.theme = 'night'
+          document.querySelector('meta[name="theme-color"]').content = '#0a1033'
+        }
+      } catch (e) {}
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Flex:opsz,wght@8..144,100..900&display=swap"
-      rel="stylesheet"
-    />
-    <!-- Paint the dark theme and a loading line before any JavaScript arrives (removed by the intro) -->
     <style>
-      html,
-      body {
-        background: #0a0a0b;
+      html {
+        background: #edf1f8;
+      }
+      html[data-theme='night'] {
+        background: #0a1033;
       }
       #boot {
+        --loaded: 0;
         position: fixed;
         inset: 0;
         z-index: 299;
-        background: #0a0a0b;
-        pointer-events: none;
-        /* safety net: if JavaScript never starts, don't hide the page forever */
-        animation: boot-out 0.5s ease 12s forwards;
+        display: grid;
+        place-items: center;
+        background: #0f42cf;
+        /* if JavaScript never starts, don't hide the page forever */
+        animation: boot-fade 0.5s ease 14s forwards;
       }
-      #boot::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 2px;
-        background: linear-gradient(90deg, #2ef06a 0 18%, rgba(255, 255, 255, 0.1) 18%);
-        transform-origin: left;
-        animation: boot-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+      #boot svg {
+        width: min(42vmin, 260px);
+        overflow: visible;
       }
-      @keyframes boot-out {
+      #boot .sq {
+        fill: none;
+        stroke: #f4f7fc;
+        stroke-width: 2.4;
+        stroke-dasharray: 284;
+        transform-origin: 50px 50px;
+        animation:
+          boot-draw 0.8s cubic-bezier(0.6, 0, 0.2, 1) both,
+          boot-turn 3.2s cubic-bezier(0.7, 0, 0.3, 1) 0.8s infinite;
+      }
+      #boot .sq + .sq {
+        --at: 45deg;
+        animation-name: boot-draw, boot-turn-2;
+      }
+      #boot .heart {
+        fill: #ffbe12;
+        transform-origin: 50px 50px;
+        transform: scale(calc(0.35 + var(--loaded) * 0.65));
+        transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+        animation: boot-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards;
+      }
+      #boot.boot-out {
+        animation: boot-fade 0.5s ease 0.12s forwards;
+      }
+      #boot.boot-out svg {
+        transition: transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.4);
+        transform: scale(5) rotate(45deg);
+      }
+      #boot.boot-fade {
+        animation: boot-fade 0.3s ease forwards;
+      }
+      #boot.boot-wipe {
+        animation: boot-wipe 0.85s cubic-bezier(0.75, 0, 0.2, 1) forwards;
+      }
+      @keyframes boot-draw {
+        from {
+          stroke-dashoffset: 284;
+          transform: rotate(var(--at, 0deg));
+        }
+        to {
+          stroke-dashoffset: 0;
+          transform: rotate(var(--at, 0deg));
+        }
+      }
+      @keyframes boot-turn {
+        to {
+          transform: rotate(180deg);
+        }
+      }
+      @keyframes boot-turn-2 {
+        from {
+          transform: rotate(45deg);
+        }
+        to {
+          transform: rotate(-135deg);
+        }
+      }
+      @keyframes boot-pop {
+        from {
+          transform: scale(0);
+        }
+      }
+      @keyframes boot-fade {
         to {
           opacity: 0;
           visibility: hidden;
         }
       }
-      @keyframes boot-in {
-        from {
-          clip-path: inset(0 100% 0 0);
-        }
+      @keyframes boot-wipe {
         to {
-          clip-path: inset(0 0 0 0);
+          clip-path: inset(0 0 100% 0);
         }
       }
     </style>
   </head>
   <body>
-    <div id="boot" aria-hidden="true"></div>
+    <div id="boot" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <rect class="sq" x="14.5" y="14.5" width="71" height="71" />
+        <rect class="sq" x="14.5" y="14.5" width="71" height="71" />
+        <polygon class="heart" points="70.00,50.00 64.14,55.86 64.14,64.14 55.86,64.14 50.00,70.00 44.14,64.14 35.86,64.14 35.86,55.86 30.00,50.00 35.86,44.14 35.86,35.86 44.14,35.86 50.00,30.00 55.86,35.86 64.14,35.86 64.14,44.14" />
+      </svg>
+    </div>
     <div id="root"></div>
     <noscript>
-      <p style="color: #ededed; font: 16px/1.6 system-ui, sans-serif; padding: 2rem; position: relative; z-index: 300">
-        Samiullah Akram — Full-Stack Developer. This portfolio needs JavaScript. Contact:
-        <a href="mailto:samiullah.akram.3009@gmail.com" style="color: #2ef06a">samiullah.akram.3009@gmail.com</a>
+      <p style="color: #0f1a4f; font: 16px/1.6 system-ui, sans-serif; padding: 2rem; position: relative; z-index: 300">
+        Samiullah Akram, full-stack developer. This portfolio needs JavaScript. Contact:
+        <a href="mailto:samiullah.akram.3009@gmail.com" style="color: #0f42cf">samiullah.akram.3009@gmail.com</a>
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

@@ -69,7 +69,7 @@ export const experiences = [
         title: 'V2 · Full rebuild',
         items: [
           { icon: Palette, title: 'Design System & 35+ Page Frontend', desc: 'Designed the full UI and design system (a dark, professional creative-software direction approved by the client) and built every page responsive, from small phones to large screens.' },
-          { icon: Clapperboard, title: 'Live Studio', desc: 'Webcam capture, real-time AI scene transformation (16 scenes by plan), editable prompts, MP4 recording, screenshots and OBS capture of the AI output, and a hardened Go Live flow with retries and a photo fallback.' },
+          { icon: Clapperboard, title: 'Live Studio', desc: 'Webcam capture, real-time AI scene transformation (20 scenes), editable prompts, MP4 recording, screenshots and OBS capture of the AI output, and a hardened Go Live flow with retries and a photo fallback.' },
           { icon: Server, title: 'Express + Supabase Backend', desc: 'Accounts, plans, license keys, a credit ledger, referrals, notifications, uploads, plan expiry jobs and Naira (NGN) pricing, all wired to the frontend through a REST API.' },
           { icon: CreditCard, title: 'Payments & Billing', desc: 'Flutterwave card payments with signed webhook verification and idempotent fulfillment, Squad as a backup gateway, and per-second credit metering during live sessions.' },
           { icon: Sparkles, title: 'AI Creative Tools', desc: 'Gemini photo editing, photo-to-video via fal.ai, and MiniMax voice cloning with line-by-line emotion, Gemini auto-pacing and a WebAssembly video-to-MP3 converter running in Web Workers.' },

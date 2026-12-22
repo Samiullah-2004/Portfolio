@@ -1,5 +1,5 @@
 // "My Stack" section. Each item has either a `logo` (image) or an `icon` (lucide component).
-// `mono: true` renders a dark single-colour logo in white so it stays visible on the dark theme.
+// `mono: true` recolours a dark single-colour logo in the text colour so it stays visible in both themes.
 
 import {
   AudioWaveform,
@@ -8,6 +8,7 @@ import {
   Brain,
   Binary,
   ChartLine,
+  Cog,
   Component,
   Container,
   CreditCard,
@@ -24,12 +25,14 @@ import {
   ShieldCheck,
   Sparkles,
   SquareCode,
+  Terminal,
   Upload,
   Video,
   Wand,
   Waypoints,
   Webhook,
   Wind,
+  Zap,
 } from 'lucide-react'
 
 // Languages
@@ -113,6 +116,8 @@ export const skillCategories = [
       { name: 'JavaScript', logo: js },
       { name: 'TypeScript', logo: ts },
       { name: 'SQL', icon: Database },
+      { name: 'Python', icon: Terminal },
+      { name: 'Rust', icon: Cog },
     ],
   },
   {
@@ -136,7 +141,7 @@ export const skillCategories = [
       { name: 'Express.js', logo: express, mono: true },
       { name: 'REST APIs', icon: Route },
       { name: 'GraphQL', logo: graphql },
-      { name: 'Apollo Server', logo: apollo },
+      { name: 'Apollo Server', logo: apollo, mono: true },
       { name: 'Socket.IO', logo: socketio, mono: true },
       { name: 'WebRTC', logo: webrtc },
       { name: 'JWT Auth', logo: jwt },
@@ -147,7 +152,8 @@ export const skillCategories = [
       { name: 'Multer', icon: Upload },
       { name: 'EJS', logo: ejs },
       { name: 'Webhooks', icon: Webhook },
-      { name: 'Resend', logo: resend },
+      { name: 'FastAPI', icon: Zap },
+      { name: 'Resend', logo: resend, mono: true },
     ],
   },
   {
@@ -213,6 +219,7 @@ export const skillCategories = [
     items: [
       { name: 'Jest', logo: jest },
       { name: 'Vitest', logo: vitest },
+      { name: 'pytest', icon: FlaskConical },
       { name: 'Supertest', icon: FlaskConical },
       { name: 'Playwright', logo: playwright },
     ],
@@ -237,7 +244,7 @@ export const skillCategories = [
     label: 'Deployment',
     items: [
       { name: 'Vercel', logo: vercel, mono: true },
-      { name: 'Railway', logo: railway },
+      { name: 'Railway', logo: railway, mono: true },
       { name: 'Render', logo: render, mono: true },
       { name: 'Hostinger', logo: hostinger, mono: true },
     ],
@@ -264,4 +271,12 @@ export const skillCategories = [
   },
 ]
 
-export const skillCount = skillCategories.reduce((n, c) => n + c.items.length, 0)
+// The five floors of the "What I build with" section, top to bottom.
+const pickCategories = (...labels) => labels.map((l) => skillCategories.find((c) => c.label === l))
+export const skillLayers = [
+  { title: 'Interface', text: 'What people see and touch.', categories: pickCategories('Languages', 'Frontend', 'Animation', 'Design') },
+  { title: 'Server and payments', text: 'APIs, sign-in, live connections and money.', categories: pickCategories('Backend', 'Payments') },
+  { title: 'Data', text: 'Where everything is kept, and kept separate.', categories: pickCategories('Databases') },
+  { title: 'AI and media', text: 'Models, voice, video and work done inside the browser.', categories: pickCategories('AI / RAG', 'Browser & Media') },
+  { title: 'Shipping', text: 'Tests, pipelines, containers and hosting.', categories: pickCategories('Testing', 'Cloud & DevOps', 'Deployment', 'Tools') },
+]

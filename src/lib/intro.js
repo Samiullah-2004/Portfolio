@@ -1,59 +1,77 @@
-// Coordinates "when may content start animating in?" between the preloader,
-// page transitions and the scroll reveals, so nothing animates behind a curtain.
-//
-// • The preloader calls blockReveals() while it covers the page and releaseReveals()
-//   as it lifts — reveals that wanted to start in the meantime are queued, not lost.
-// • Page transitions call holdRevealsFor(ms) to delay reveals by a fixed amount.
+// The opening, played on every visit and every refresh:
+//   1. index.html paints a lapis screen with a turning star (#boot) before any JavaScript runs.
+//   2. Behind it the tile wall loads and fills the window, exactly the same blue.
+//   3. The star opens, and the tiles peel away into the page.
+// It runs once per page load, outside React, so Strict Mode's double mounting can't disturb it.
 
-let readyAt = 0
-let blocked = false
-const waiting = new Set()
+import { useSyncExternalStore } from 'react'
+import { lockScroll } from '../hooks/useLenis.jsx'
+import { isReducedMotion } from './motion'
+import { coverPage, uncoverPage, wallReady } from './wall'
 
-// The WebGL background compiles its shaders on first draw, which can freeze the main
-// thread briefly. The preloader waits for this so the freeze never lands mid-animation.
-let markBackground
-export const backgroundReady = new Promise((resolve) => (markBackground = resolve))
-export const markBackgroundReady = () => markBackground()
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const frames = (n) => new Promise((r) => (function next() { n-- > 0 ? requestAnimationFrame(next) : r() })())
 
-/** Content may start revealing `ms` from now. */
-export function holdRevealsFor(ms) {
-  readyAt = performance.now() + ms
+const listeners = new Set()
+let open = false
+
+/** True once content may show itself (the screen in front of it is lifting). */
+export const isOpen = () => open
+const setOpen = (next) => {
+  open = next
+  document.documentElement.dataset.open = String(next)
+  listeners.forEach((l) => l())
 }
-
-/** Hold every reveal until releaseReveals() is called. */
-export function blockReveals() {
-  blocked = true
+const subscribe = (cb) => {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
 }
+export const useOpen = () => useSyncExternalStore(subscribe, isOpen)
 
-/** Clear the block without running the queue yet (see the preloader's cleanup). */
-export function unblockReveals() {
-  blocked = false
-}
+let started = false
+export async function playIntro() {
+  if (started) return
+  started = true
+  const boot = document.getElementById('boot')
+  const calm = isReducedMotion()
+  setOpen(false)
+  lockScroll(true)
 
-/**
- * Let queued reveals run, starting `afterMs` from now.
- * `unlessBlocked`: skip if something blocked again in the meantime (Strict Mode re-mount).
- */
-export function releaseReveals(afterMs = 0, { unlessBlocked = false } = {}) {
-  if (unlessBlocked && blocked) return
-  blocked = false
-  holdRevealsFor(afterMs)
-  const queued = [...waiting]
-  waiting.clear()
-  queued.forEach((fn) => fn())
-}
+  let skip
+  const skipped = new Promise((r) => (skip = r))
+  const events = ['pointerdown', 'keydown', 'wheel']
+  events.forEach((e) => window.addEventListener(e, skip, { once: true, passive: true }))
 
-/** Run `fn` now, or as soon as reveals are released. Returns a cancel function. */
-export function whenRevealsAllowed(fn) {
-  if (!blocked) {
-    fn()
-    return () => {}
+  try {
+    const fonts = Promise.race([document.fonts?.ready, wait(1500)])
+    const ready = Promise.race([wallReady, wait(7000).then(() => false)])
+    const [has3d] = await Promise.all([ready, fonts, Promise.race([wait(calm ? 200 : 1150), skipped])])
+    boot?.style.setProperty('--loaded', '1')
+
+    if (calm || !has3d) {
+      uncoverPage({ duration: 0.01, spread: 0 })
+      boot?.classList.add(calm ? 'boot-fade' : 'boot-wipe')
+      setOpen(true)
+      lockScroll(false)
+      await wait(calm ? 350 : 900)
+      return
+    }
+
+    await coverPage({ instant: true })
+    await frames(3) // the first draw compiles shaders; let that happen behind the star
+    boot?.classList.add('boot-out')
+    await Promise.race([wait(620), skipped])
+    uncoverPage()
+    await wait(330)
+    setOpen(true)
+    lockScroll(false)
+    await wait(700)
+  } finally {
+    events.forEach((e) => window.removeEventListener(e, skip))
+    boot?.remove()
+    if (!open) setOpen(true)
+    lockScroll(false)
   }
-  waiting.add(fn)
-  return () => waiting.delete(fn)
 }
 
-/** Seconds a reveal should wait before starting (0 when nothing is covering the page). */
-export function revealDelay() {
-  return Math.max(0, (readyAt - performance.now()) / 1000)
-}
+export { setOpen }

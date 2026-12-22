@@ -1,23 +1,19 @@
-import Hero from '../sections/Hero'
-import About from '../sections/About'
-import Stack from '../sections/Stack'
-import Experience from '../sections/Experience'
-import Spotlight from '../sections/Spotlight'
-import Projects from '../sections/Projects'
-import Education from '../sections/Education'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import About from '../sections/About'
+import Experience from '../sections/Experience'
+import Hero from '../sections/Hero'
+import Stack from '../sections/Stack'
+import Work from '../sections/Work'
 
 const HomePage = () => {
-  useDocumentTitle(null)
+  useDocumentTitle()
   return (
     <>
       <Hero />
-      <About />
+      <Work />
       <Stack />
       <Experience />
-      <Spotlight />
-      <Projects />
-      <Education />
+      <About />
     </>
   )
 }
