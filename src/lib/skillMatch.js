@@ -15,8 +15,6 @@ const ALIASES = {
   html5: ['html'],
   css3: ['css'],
   googlegemini: ['gemini', 'geminiai'],
-  minimaxvoice: ['minimax'],
-  decartliveai: ['decart'],
   oauth: ['googleoauth', 'githuboauth'],
   restapis: ['restapi', 'rest'],
   apolloserver: ['apolloserverv5'],

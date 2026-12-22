@@ -48,7 +48,7 @@ export const experiences = [
     ],
     stack: [
       'JavaScript', 'HTML5', 'CSS3', 'Node.js', 'Express', 'Supabase (PostgreSQL)', 'Row Level Security', 'JWT',
-      'Google OAuth', 'Flutterwave', 'Squad', 'Google Gemini', 'fal.ai', 'MiniMax', 'Decart', 'WebSockets',
+      'Google OAuth', 'Flutterwave', 'Squad', 'Google Gemini', 'Live AI Video', 'Photo-to-Video', 'Voice Cloning', 'WebSockets',
       'Web Audio API', 'WebAssembly', 'Web Workers', 'Resend', 'Jest', 'Supertest', 'GitHub Actions', 'Railway', 'Hostinger', 'OBS',
     ],
     about: [
@@ -72,7 +72,7 @@ export const experiences = [
           { icon: Clapperboard, title: 'Live Studio', desc: 'Webcam capture, real-time AI scene transformation (20 scenes), editable prompts, MP4 recording, screenshots and OBS capture of the AI output, and a hardened Go Live flow with retries and a photo fallback.' },
           { icon: Server, title: 'Express + Supabase Backend', desc: 'Accounts, plans, license keys, a credit ledger, referrals, notifications, uploads, plan expiry jobs and Naira (NGN) pricing, all wired to the frontend through a REST API.' },
           { icon: CreditCard, title: 'Payments & Billing', desc: 'Flutterwave card payments with signed webhook verification and idempotent fulfillment, Squad as a backup gateway, and per-second credit metering during live sessions.' },
-          { icon: Sparkles, title: 'AI Creative Tools', desc: 'Gemini photo editing, photo-to-video via fal.ai, and MiniMax voice cloning with line-by-line emotion, Gemini auto-pacing and a WebAssembly video-to-MP3 converter running in Web Workers.' },
+          { icon: Sparkles, title: 'AI Creative Tools', desc: 'Gemini photo editing, photo-to-video, and voice cloning with line-by-line emotion and Gemini auto-pacing, plus a WebAssembly video-to-MP3 converter running in Web Workers.' },
           { icon: LayoutDashboard, title: 'Admin Control Center', desc: 'Today screen, customer search and activity, credits, license keys, payment-problem tools, bulk actions with undo, audit log, support tickets, mass email, team roles and maintenance mode.' },
           { icon: ShieldCheck, title: 'Security & Accounts', desc: 'JWT sessions, Google sign-in, password change and reset by email, Supabase Row Level Security, consent records and upload consent with real storage deletion, plus Resend transactional emails.' },
           { icon: TestTubes, title: 'Testing & CI', desc: 'Jest + Supertest suites for the API, payments and pages, run automatically on every pull request with GitHub Actions.' },

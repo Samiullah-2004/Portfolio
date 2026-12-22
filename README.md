@@ -75,8 +75,8 @@ Add `?no3d` to the address to see the version without 3D. The site is deployed o
 ## 📦 Featured Work
 
 ### 🎥 SmokeScreen — Live AI video SaaS *(client project, JayTech Elite Firm)*
-A creator turns on their webcam, picks a scene, and an AI model transforms them live; the output goes through OBS into WhatsApp, Telegram, Zoom and Meet. I co-built V2 (now live) with the Lead Developer: the design system and 35+ page frontend, the Express + Supabase backend, Flutterwave/Squad payments with signed webhooks and per-second credit billing, Gemini / fal.ai / MiniMax creative tools, the admin panel, Jest + Supertest tests on GitHub Actions, and deployment to Railway and Hostinger.
-**Stack:** JavaScript · Node.js · Express · Supabase (PostgreSQL, RLS) · Flutterwave · Squad · Gemini · fal.ai · MiniMax · Jest · Railway · Hostinger
+A creator turns on their webcam, picks a scene, and an AI model transforms them live; the output goes through OBS into WhatsApp, Telegram, Zoom and Meet. I co-built V2 (now live) with the Lead Developer: the design system and 35+ page frontend, the Express + Supabase backend, Flutterwave/Squad payments with signed webhooks and per-second credit billing, AI creative tools (photo editing with Gemini, photo-to-video, voice cloning), the admin panel, Jest + Supertest tests on GitHub Actions, and deployment to Railway and Hostinger.
+**Stack:** JavaScript · Node.js · Express · Supabase (PostgreSQL, RLS) · Flutterwave · Squad · Gemini · Jest · Railway · Hostinger
 
 ### 🧰 Toolbox — 35 free file tools
 PDF, video, audio and image tools for everyday users in Pakistan. Most run inside the browser, with a Rust PDF engine compiled to WebAssembly; a Python FastAPI server handles Urdu and English OCR, speech to text and more. [Source code](https://github.com/Samiullah-2004/Toolbox)

@@ -6,7 +6,7 @@ import WallSlot from '../components/WallSlot'
 import { certifications, education, openSource } from '../data/education'
 
 const strengths = [
-  ['AI and RAG products', 'Pipelines built from scratch (chunking, embeddings, pgvector search) and features on Gemini, Groq and MiniMax.'],
+  ['AI and RAG products', 'Pipelines built from scratch (chunking, embeddings, pgvector search) and features on Gemini and Groq.'],
   ['Real-time systems', 'WebRTC video, Socket.IO and live AI video with per-second credit billing and clean session recovery.'],
   ['Payments and billing', 'Stripe, Flutterwave and Squad with signed webhooks, credits, plans and pricing in more than one currency.'],
   ['Design to deployment', 'Design systems and responsive interfaces, then tests, CI, Docker and releases to Vercel, Railway and Hostinger.'],

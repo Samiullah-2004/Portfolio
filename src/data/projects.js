@@ -93,7 +93,7 @@ export const projects = [
     tags: ['Node.js', 'Express', 'Supabase', 'Live AI Video', 'Flutterwave', 'Jest'],
     stack: [
       'HTML5', 'CSS3', 'JavaScript', 'Node.js', 'Express', 'Supabase (PostgreSQL)', 'Row Level Security',
-      'Flutterwave', 'Squad', 'Google Gemini', 'fal.ai', 'MiniMax', 'Decart', 'Web Audio API', 'WebAssembly',
+      'Flutterwave', 'Squad', 'Google Gemini', 'Live AI Video', 'Photo-to-Video', 'Voice Cloning', 'Web Audio API', 'WebAssembly',
       'Resend', 'Google OAuth', 'Jest', 'Supertest', 'GitHub Actions', 'Railway', 'Hostinger',
     ],
     stats: [
@@ -120,7 +120,7 @@ export const projects = [
       {
         icon: Sparkles,
         title: 'AI Creative Tools',
-        desc: 'AI photo editing with Google Gemini, photo-to-video through fal.ai, and voice cloning with MiniMax: line-by-line emotion, Gemini auto-pacing, and an in-browser video-to-MP3 converter that runs WebAssembly in background Web Workers.',
+        desc: 'AI photo editing with Google Gemini, photo-to-video, and voice cloning with line-by-line emotion and Gemini auto-pacing, plus an in-browser video-to-MP3 converter that runs WebAssembly in background Web Workers.',
       },
       {
         icon: LayoutDashboard,
@@ -153,7 +153,7 @@ export const projects = [
         },
         {
           feature: 'AI Creative Tools',
-          line: 'AI photo editing with Google Gemini, photo-to-video through fal.ai, and voice cloning with MiniMax.',
+          line: 'AI photo editing with Google Gemini, photo-to-video, and voice cloning from a short sample.',
           images: [2, 3],
         },
         {
