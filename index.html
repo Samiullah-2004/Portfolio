@@ -67,37 +67,33 @@
         /* if JavaScript never starts, don't hide the page forever */
         animation: boot-fade 0.5s ease 14s forwards;
       }
-      #boot svg {
-        width: min(42vmin, 260px);
-        overflow: visible;
-      }
-      #boot .sq {
-        fill: none;
-        stroke: #f4f7fc;
-        stroke-width: 2.4;
-        stroke-dasharray: 284;
-        transform-origin: 50px 50px;
+      /* Transforms only: these keep moving while the 3D scene loads */
+      #boot i {
+        grid-area: 1 / 1;
+        width: min(27vmin, 170px);
+        aspect-ratio: 1;
+        border: 3px solid #f4f7fc;
         animation:
-          boot-draw 0.8s cubic-bezier(0.6, 0, 0.2, 1) both,
-          boot-turn 3.2s cubic-bezier(0.7, 0, 0.3, 1) 0.8s infinite;
+          boot-in 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both,
+          boot-turn 3.2s cubic-bezier(0.7, 0, 0.3, 1) 0.9s infinite;
       }
-      #boot .sq + .sq {
+      #boot i + i {
         --at: 45deg;
-        animation-name: boot-draw, boot-turn-2;
+        --from: 225deg;
+        --to: -135deg;
       }
-      #boot .heart {
-        fill: #ffbe12;
-        transform-origin: 50px 50px;
-        transform: scale(calc(0.35 + var(--loaded) * 0.65));
+      #boot svg {
+        grid-area: 1 / 1;
+        width: min(12vmin, 76px);
+        transform: scale(calc(0.55 + var(--loaded) * 0.45));
         transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
-        animation: boot-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards;
       }
       #boot.boot-out {
         animation: boot-fade 0.5s ease 0.12s forwards;
       }
-      #boot.boot-out svg {
-        transition: transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.4);
-        transform: scale(5) rotate(45deg);
+      #boot.boot-out > * {
+        transition: scale 0.6s cubic-bezier(0.6, 0, 0.9, 0.4);
+        scale: 6;
       }
       #boot.boot-fade {
         animation: boot-fade 0.3s ease forwards;
@@ -105,32 +101,21 @@
       #boot.boot-wipe {
         animation: boot-wipe 0.85s cubic-bezier(0.75, 0, 0.2, 1) forwards;
       }
-      @keyframes boot-draw {
+      @keyframes boot-in {
         from {
-          stroke-dashoffset: 284;
-          transform: rotate(var(--at, 0deg));
+          opacity: 0;
+          transform: rotate(var(--from, -180deg)) scale(0.2);
         }
         to {
-          stroke-dashoffset: 0;
           transform: rotate(var(--at, 0deg));
         }
       }
       @keyframes boot-turn {
-        to {
-          transform: rotate(180deg);
-        }
-      }
-      @keyframes boot-turn-2 {
         from {
-          transform: rotate(45deg);
+          transform: rotate(var(--at, 0deg));
         }
         to {
-          transform: rotate(-135deg);
-        }
-      }
-      @keyframes boot-pop {
-        from {
-          transform: scale(0);
+          transform: rotate(var(--to, 180deg));
         }
       }
       @keyframes boot-fade {
@@ -148,11 +133,8 @@
   </head>
   <body>
     <div id="boot" aria-hidden="true">
-      <svg viewBox="0 0 100 100">
-        <rect class="sq" x="14.5" y="14.5" width="71" height="71" />
-        <rect class="sq" x="14.5" y="14.5" width="71" height="71" />
-        <polygon class="heart" points="70.00,50.00 64.14,55.86 64.14,64.14 55.86,64.14 50.00,70.00 44.14,64.14 35.86,64.14 35.86,55.86 30.00,50.00 35.86,44.14 35.86,35.86 44.14,35.86 50.00,30.00 55.86,35.86 64.14,35.86 64.14,44.14" />
-      </svg>
+      <i></i><i></i>
+      <svg viewBox="0 0 100 100"><polygon fill="#ffbe12" points="100.00,50.00 85.36,64.65 85.36,85.36 64.65,85.36 50.00,100.00 35.35,85.36 14.64,85.36 14.64,64.65 0.00,50.00 14.64,35.35 14.64,14.64 35.35,14.64 50.00,0.00 64.65,14.64 85.36,14.64 85.36,35.35" /></svg>
     </div>
     <div id="root"></div>
     <noscript>

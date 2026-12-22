@@ -303,6 +303,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   }
 
   // ── Screenshots ────────────────────────────────────────────────────────
+  const keep = small ? 5 : 8
   const textures = new Map() // src -> { promise, tex, w, h, used }
   const loadTexture = (src) => {
     let entry = textures.get(src)
@@ -311,7 +312,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     entry.promise = (async () => {
       const blob = await (await fetch(src)).blob()
       const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
-      if (small) Object.assign(opts, { resizeWidth: 1080, resizeQuality: 'high' })
+      Object.assign(opts, { resizeWidth: small ? 1080 : 1536, resizeQuality: 'high' })
       const bmp = await createImageBitmap(blob, opts)
       if (state.disposed) return bmp.close()
       const tex = new Texture(bmp)
@@ -321,21 +322,21 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
       tex.minFilter = LinearMipmapLinearFilter
       tex.magFilter = LinearFilter
       tex.needsUpdate = true
-      renderer.initTexture(tex)
-      entry.tex = tex
       entry.aspect = bmp.width / bmp.height
+      renderer.initTexture(tex)
+      bmp.close() // it lives on the graphics card now
+      entry.tex = tex
       entry.ok = true
     })().catch(() => {
       entry.failed = true
     })
     textures.set(src, entry)
     // keep a handful on the graphics card; the rest can be fetched from the browser cache again
-    if (textures.size > 14) {
+    if (textures.size > keep) {
       for (const [key, old] of textures) {
-        if (textures.size <= 12) break
+        if (textures.size <= keep) break
         if (key === state.shown || key === state.wanted || key === src || !old.tex) continue
-        if (faces.some((f) => f.tex.value === old.tex)) continue
-        old.tex.image?.close?.()
+        if (photo.material.map === old.tex || faces.some((f) => f.tex.value === old.tex)) continue
         old.tex.dispose()
         textures.delete(key)
       }
@@ -732,6 +733,15 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   })
   canvas.addEventListener('webglcontextrestored', () => {
     scene.environment = studio(renderer)
+    // everything on the card is gone: fetch the pictures again
+    textures.forEach((t) => t.tex?.dispose())
+    textures.clear()
+    faces.forEach((f) => {
+      f.tex.value = blank
+      f.mix.value = 0
+    })
+    photo.material.opacity = 0
+    state.shown = null
     state.lost = false
     state.vw = 0
     onRestored?.()
@@ -765,6 +775,11 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     },
     isMorphing: () => state.time < state.morphStart + state.morphDur + state.morphSpread,
     setQuality,
+    /** Build the shaders without freezing the page, where the browser can. */
+    warm: () => {
+      photo.visible = catcher.visible = core.visible = true
+      return renderer.compileAsync(scene, camera)
+    },
     wake: () => {
       state.dirty = 3
     },

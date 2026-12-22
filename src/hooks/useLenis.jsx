@@ -57,6 +57,7 @@ let scrollLocked = false
 
 /** Pause / resume page scrolling (used by the menu and the preloader). */
 export function lockScroll(locked) {
+  if (locked === scrollLocked) return // starting Lenis twice would cancel a scroll in progress
   scrollLocked = locked
   if (globalLenis) {
     if (locked) globalLenis.stop()

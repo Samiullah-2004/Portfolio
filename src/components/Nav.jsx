@@ -33,6 +33,11 @@ const Nav = () => {
   const [scrolled, setScrolled] = useState(false)
   const button = useRef(null)
   const sheet = useRef(null)
+  // Unlock scrolling before the link scrolls the page
+  const leave = () => {
+    lockScroll(false)
+    setMenu(false)
+  }
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 30)
@@ -74,7 +79,7 @@ const Nav = () => {
         }`}
       >
         <div className="wrap flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
-          <TLink to="/" onClick={() => setMenu(false)} className="flex items-center gap-3 font-display text-[1.1rem] font-bold tracking-tight">
+          <TLink to="/" onClick={leave} className="flex items-center gap-3 font-display text-[1.1rem] font-bold tracking-tight">
             <StarMark className="h-9 w-9" />
             <span className="max-[380px]:sr-only">{site.name}</span>
           </TLink>
@@ -137,7 +142,7 @@ const Nav = () => {
             <TLink
               key={l.label}
               to={l.to ?? `/#${l.id}`}
-              onClick={() => setMenu(false)}
+              onClick={leave}
               className="border-b border-line py-3.5 font-display text-[clamp(1.7rem,8vw,2.4rem)] font-bold leading-tight tracking-tight"
             >
               {l.label}

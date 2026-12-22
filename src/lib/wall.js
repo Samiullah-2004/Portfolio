@@ -20,6 +20,7 @@ let settle
 export const wallReady = new Promise((resolve) => (settle = resolve))
 export const wallOn = () => !!engine && !off
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const COVER = { mode: 'cover', opts: {} }
 
 // Does the page need to show plain images right now? (No 3D here, or the graphics card gave up.)
@@ -121,7 +122,6 @@ export const preloadImage = (src) => src && engine?.preload(src)
 export const spinGlobe = (px) => engine?.spinBy(px)
 
 // ── Covering the page ──────────────────────────────────────────────────────
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /** Fill the window with tiles, in front of everything. */
 export async function coverPage({ instant = false } = {}) {
@@ -162,6 +162,8 @@ export async function startWall(canvas) {
     fail()
     return
   }
+  await Promise.race([engine?.warm().catch(() => {}), wait(3000)])
+  if (!engine) return // the shaders would not build
   setOff(false)
   if (import.meta.env.DEV || location.search.includes('debug')) window.__wall = engine
   engine.goTo({ ...COVER }, { instant: true })
