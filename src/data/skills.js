@@ -1,5 +1,6 @@
 // "My Stack" section. Each item has either a `logo` (image) or an `icon` (lucide component).
 // `mono: true` recolours a dark single-colour logo in the text colour so it stays visible in both themes.
+// `night` is a second file for logos whose dark parts would disappear on the dark theme.
 
 import {
   AudioWaveform,
@@ -8,7 +9,6 @@ import {
   Brain,
   Binary,
   ChartLine,
-  Cog,
   Component,
   Container,
   CreditCard,
@@ -25,19 +25,20 @@ import {
   ShieldCheck,
   Sparkles,
   SquareCode,
-  Terminal,
   Upload,
   Video,
+  Wallet,
   Wand,
   Waypoints,
   Webhook,
   Wind,
-  Zap,
 } from 'lucide-react'
 
 // Languages
 import js from '../logo/Languages/js.svg'
 import ts from '../logo/Languages/typescript.svg'
+import python from '../logo/Languages/python.svg'
+import rust from '../logo/Languages/rust.svg'
 // Frontend
 import nextjs from '../logo/Frontend/nextjs.svg'
 import react from '../logo/Frontend/react.svg'
@@ -48,6 +49,7 @@ import html5 from '../logo/Frontend/html5.svg'
 import css from '../logo/Frontend/css3.svg'
 import reacthookform from '../logo/Frontend/reacthookform.svg'
 import reactrouter from '../logo/Frontend/reactrouter.svg'
+import reactrouterNight from '../logo/Frontend/reactrouter-night.svg'
 import webassembly from '../logo/Frontend/webassembly.svg'
 // Backend
 import nodejs from '../logo/Backend/nodejs.svg'
@@ -56,8 +58,9 @@ import socketio from '../logo/Backend/socketio.svg'
 import webrtc from '../logo/Backend/webrtc.svg'
 import jwt from '../logo/Backend/jwt.svg'
 import zod from '../logo/Backend/zod.svg'
+import zodNight from '../logo/Backend/zod-night.svg'
+import fastapi from '../logo/Backend/fastapi.svg'
 import ejs from '../logo/Backend/ejs.svg'
-import flutterwave from '../logo/Backend/flutterwave.svg'
 import stripe from '../logo/Backend/stripe.svg'
 import oauth from '../logo/Backend/oauth.svg'
 import graphql from '../logo/Backend/graphql.svg'
@@ -68,7 +71,9 @@ import resend from '../logo/Backend/resend.svg'
 import postgresql from '../logo/Databases/postgresql.svg'
 import mongodb from '../logo/Databases/mongodb.svg'
 import mongoose from '../logo/Databases/mongoose.svg'
+import mongooseNight from '../logo/Databases/mongoose-night.svg'
 import mysql from '../logo/Databases/mysql.svg'
+import mysqlNight from '../logo/Databases/mysql-night.svg'
 import sqlite from '../logo/Databases/sqlite.svg'
 import sqldeveloper from '../logo/Databases/sqldeveloper.svg'
 import prisma from '../logo/Databases/prisma.svg'
@@ -90,6 +95,7 @@ import githubactions from '../logo/CICD/githubactions.svg'
 import docker from '../logo/Cloud & Containers/docker.svg'
 import kubernetes from '../logo/Cloud & Containers/kubernetes.svg'
 import aws from '../logo/Cloud & Containers/aws.svg'
+import awsNight from '../logo/Cloud & Containers/aws-night.svg'
 import awsec2 from '../logo/Cloud & Containers/awsec2.svg'
 import awsecs from '../logo/Cloud & Containers/awsecs.svg'
 import openshift from '../logo/Cloud & Containers/openshift.svg'
@@ -104,8 +110,11 @@ import hostinger from '../logo/Deployment/hostinger.svg'
 import postman from '../logo/Tools/postman.svg'
 import vscode from '../logo/Tools/vscode.svg'
 import cloudinary from '../logo/Tools/cloudinary.svg'
+import cloudinaryNight from '../logo/Tools/cloudinary-night.svg'
 // Testing
 import jest from '../logo/Testing/jest.svg'
+import jestNight from '../logo/Testing/jest-night.svg'
+import pytest from '../logo/Testing/pytest.svg'
 import playwright from '../logo/Testing/playwright.svg'
 import vitest from '../logo/Testing/vitest.svg'
 
@@ -116,8 +125,8 @@ export const skillCategories = [
       { name: 'JavaScript', logo: js },
       { name: 'TypeScript', logo: ts },
       { name: 'SQL', icon: Database },
-      { name: 'Python', icon: Terminal },
-      { name: 'Rust', icon: Cog },
+      { name: 'Python', logo: python },
+      { name: 'Rust', logo: rust, mono: true },
     ],
   },
   {
@@ -131,7 +140,7 @@ export const skillCategories = [
       { name: 'HTML5', logo: html5 },
       { name: 'CSS3', logo: css },
       { name: 'React Hook Form', logo: reacthookform },
-      { name: 'React Router', logo: reactrouter },
+      { name: 'React Router', logo: reactrouter, night: reactrouterNight },
     ],
   },
   {
@@ -148,11 +157,11 @@ export const skillCategories = [
       { name: 'OAuth', logo: oauth },
       { name: 'NextAuth.js', logo: nextauth },
       { name: 'bcrypt', icon: KeyRound },
-      { name: 'Zod', logo: zod },
+      { name: 'Zod', logo: zod, night: zodNight },
       { name: 'Multer', icon: Upload },
       { name: 'EJS', logo: ejs },
       { name: 'Webhooks', icon: Webhook },
-      { name: 'FastAPI', icon: Zap },
+      { name: 'FastAPI', logo: fastapi },
       { name: 'Resend', logo: resend, mono: true },
     ],
   },
@@ -160,7 +169,7 @@ export const skillCategories = [
     label: 'Payments',
     items: [
       { name: 'Stripe', logo: stripe },
-      { name: 'Flutterwave', logo: flutterwave },
+      { name: 'Flutterwave', icon: Wallet },
       { name: 'Squad', icon: CreditCard },
     ],
   },
@@ -173,9 +182,9 @@ export const skillCategories = [
       { name: 'Supabase', logo: supabase },
       { name: 'Row Level Security', icon: ShieldCheck },
       { name: 'MongoDB', logo: mongodb },
-      { name: 'Mongoose', logo: mongoose },
+      { name: 'Mongoose', logo: mongoose, night: mongooseNight },
       { name: 'DynamoDB', logo: dynamodb },
-      { name: 'MySQL', logo: mysql },
+      { name: 'MySQL', logo: mysql, night: mysqlNight },
       { name: 'SQLite', logo: sqlite },
       { name: 'SQL Developer', logo: sqldeveloper },
     ],
@@ -217,9 +226,9 @@ export const skillCategories = [
   {
     label: 'Testing',
     items: [
-      { name: 'Jest', logo: jest },
+      { name: 'Jest', logo: jest, night: jestNight },
       { name: 'Vitest', logo: vitest },
-      { name: 'pytest', icon: FlaskConical },
+      { name: 'pytest', logo: pytest },
       { name: 'Supertest', icon: FlaskConical },
       { name: 'Playwright', logo: playwright },
     ],
@@ -229,7 +238,7 @@ export const skillCategories = [
     items: [
       { name: 'Docker', logo: docker },
       { name: 'Kubernetes', logo: kubernetes },
-      { name: 'AWS', logo: aws },
+      { name: 'AWS', logo: aws, night: awsNight },
       { name: 'AWS EC2', logo: awsec2 },
       { name: 'AWS ECS', logo: awsecs },
       { name: 'AWS ECR', icon: Container },
@@ -256,7 +265,7 @@ export const skillCategories = [
       { name: 'GitHub', logo: github, mono: true },
       { name: 'VS Code', logo: vscode },
       { name: 'Postman', logo: postman },
-      { name: 'Cloudinary', logo: cloudinary },
+      { name: 'Cloudinary', logo: cloudinary, night: cloudinaryNight },
       { name: 'Monaco Editor', icon: SquareCode },
       { name: 'Recharts', icon: ChartLine },
     ],
@@ -274,9 +283,9 @@ export const skillCategories = [
 // The five floors of the "What I build with" section, top to bottom.
 const pickCategories = (...labels) => labels.map((l) => skillCategories.find((c) => c.label === l))
 export const skillLayers = [
-  { title: 'Interface', text: 'What people see and touch.', categories: pickCategories('Languages', 'Frontend', 'Animation', 'Design') },
-  { title: 'Server and payments', text: 'APIs, sign-in, live connections and money.', categories: pickCategories('Backend', 'Payments') },
-  { title: 'Data', text: 'Where everything is kept, and kept separate.', categories: pickCategories('Databases') },
-  { title: 'AI and media', text: 'Models, voice, video and work done inside the browser.', categories: pickCategories('AI / RAG', 'Browser & Media') },
-  { title: 'Shipping', text: 'Tests, pipelines, containers and hosting.', categories: pickCategories('Testing', 'Cloud & DevOps', 'Deployment', 'Tools') },
+  { title: 'Interface', text: 'What your customers see and touch.', categories: pickCategories('Languages', 'Frontend', 'Animation', 'Design') },
+  { title: 'Server and payments', text: 'Sign-in, live updates and taking payments.', categories: pickCategories('Backend', 'Payments') },
+  { title: 'Data', text: "Where your records live, with each customer's data kept separate.", categories: pickCategories('Databases') },
+  { title: 'AI and media', text: 'Chatbots, voice and video, and tools that run inside the browser.', categories: pickCategories('AI / RAG', 'Browser & Media') },
+  { title: 'Shipping', text: 'Tests, hosting and safe releases.', categories: pickCategories('Testing', 'Cloud & DevOps', 'Deployment', 'Tools') },
 ]

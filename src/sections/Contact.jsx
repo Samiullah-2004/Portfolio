@@ -19,7 +19,7 @@ const Contact = () => {
   return (
     <footer id="contact" className="section !pb-8">
       <div className="wrap">
-        <Heading className="h-section">Let's build something</Heading>
+        <Heading className="h-section">Let's build your idea</Heading>
 
         <div className="mt-8 grid gap-x-14 gap-y-8 lg:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] lg:items-center">
           <div>
@@ -41,7 +41,7 @@ const Contact = () => {
 
           <div className="flex flex-col items-start">
             <p className="max-w-sm text-[1.15rem] text-soft">
-              Tell me what you're making. WhatsApp is the quickest way to reach me, and email works too.
+              Tell me what you need and when you need it. WhatsApp is the quickest way to reach me, and email works too.
             </p>
             <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn mt-6 bg-[#25d366] !px-6 !text-[1.1rem] text-[#06291a] hover:bg-saffron hover:text-[#0f1a4f]">
               <WhatsAppIcon className="h-6 w-6" />

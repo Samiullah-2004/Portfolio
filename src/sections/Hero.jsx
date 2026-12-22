@@ -16,13 +16,13 @@ const Hero = () => {
           {site.name}
         </Heading>
         <p className="settle mt-5 max-w-[29rem] text-[clamp(1.1rem,1.5vw,1.35rem)] leading-normal lg:mt-7" style={{ '--d': '350ms' }}>
-          Full-stack developer in Lahore, Pakistan. I build AI products, real-time apps and payment systems, from the
-          database to the last pixel.
+          I turn ideas into live web products. Design, code, payments and AI features, all handled by one full-stack
+          developer in Lahore, Pakistan.
         </p>
         <div className="settle pointer-events-auto mt-6 flex w-fit flex-wrap gap-3 lg:mt-8" style={{ '--d': '480ms' }}>
           <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-main">
             <WhatsAppIcon className="h-5 w-5" />
-            WhatsApp me
+            Discuss your project
           </a>
           <button type="button" onClick={() => scrollToTarget('projects')} className="btn btn-line">
             See my work
@@ -30,11 +30,11 @@ const Hero = () => {
           </button>
         </div>
         <p className="settle pointer-events-auto mt-6 max-w-[27rem] text-[1rem] text-soft max-lg:hidden" style={{ '--d': '620ms' }}>
-          Now at {site.current.company}, where I co-built{' '}
+          Now live:{' '}
           <TLink to="/smokescreen" className="link">
             {site.current.product}
           </TLink>
-          , a live AI video platform.
+          , the AI video platform I <span className="whitespace-nowrap">co-built</span> at {site.current.company}. I'm open to freelance and remote work.
         </p>
       </div>
       <WallSlot

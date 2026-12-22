@@ -5,7 +5,8 @@
  * index.html. Search engines and link previews that don't run JavaScript would see nothing but
  * the home page's <head>. After the build this writes dist/<route>.html (served at /<route>
  * thanks to `cleanUrls` in vercel.json) with
- *   - the right title, description, canonical and Open Graph tags,
+ *   - the right title, description, canonical and Open Graph tags, with the page's own share picture
+ *     from public/share/<route>.jpg (1200x630, under 300 KB so WhatsApp shows it) or home.jpg,
  *   - schema.org data that ties every page to one person, and
  *   - the page's real text and links inside #root, which React replaces when it starts.
  * Everything comes from src/data, so adding a project there is enough.
@@ -43,7 +44,7 @@ export function buildRoutes(d) {
     jobTitle: site.role,
     description: `${site.name} is a full-stack developer in Lahore, Pakistan who builds AI products, real-time apps and payment systems.`,
     url: `${url}/`,
-    image: `${url}/og-image.png`,
+    image: `${url}/share/home.jpg`,
     email: `mailto:${site.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Lahore', addressCountry: 'PK' },
     worksFor: { '@type': 'Organization', name: site.current.company },
@@ -66,14 +67,14 @@ export function buildRoutes(d) {
     path: '/',
     priority: '1.0',
     title: `${site.name}, Full-Stack Developer in Lahore, Pakistan`,
-    description: `${site.name} is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js.`,
+    description: `${site.name} turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work.`,
     graph: [
       person,
       website,
       { '@type': 'ProfilePage', '@id': `${url}/#page`, url: `${url}/`, name: site.name, isPartOf: { '@id': `${url}/#website` }, mainEntity: { '@id': me } },
     ],
-    body: `<h1>${esc(site.name)}</h1><p>Full-stack developer in Lahore, Pakistan. I build AI products, real-time apps and payment systems, from the database to the last pixel.</p>
-<h2>Work</h2>${list(projects.map((p) => `${a(`/${p.slug}`, p.title)}: ${esc(p.subtitle)}`))}
+    body: `<h1>${esc(site.name)}</h1><p>I turn ideas into live web products. Design, code, payments and AI features, all handled by one full-stack developer in Lahore, Pakistan.</p>
+<h2>Products I've built</h2>${list(projects.map((p) => `${a(`/${p.slug}`, p.title)}: ${esc(p.subtitle)}`))}
 <h2>Experience</h2>${list(experiences.map((e) => `${a(`/${e.slug}`, e.company)}, ${esc(e.role)}, ${esc(e.period)}. ${esc(e.summary)}`))}
 <h2>What I build with</h2>${skillCategories.map((c) => `<h3>${esc(c.label)}</h3><p>${esc(c.items.map((i) => i.name).join(', '))}</p>`).join('')}
 <h2>Education and certificates</h2><p>${esc(education.degree)}, ${esc(education.school)}, ${esc(education.period)}, CGPA ${esc(education.cgpa)}</p>${list(certifications.map((c) => `${esc(c.title)}, ${esc(c.issuer)}`))}
@@ -135,13 +136,16 @@ const setMeta = (html, attr, key, value) => {
   return html.replace(re, (_, x, y) => x + esc(value) + y)
 }
 
-export function renderRoute(template, siteUrl, route) {
+export function renderRoute(template, siteUrl, route, image = 'home') {
   const url = siteUrl + route.path
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(route.title)}</title>`)
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, (_, x, y) => x + url + y)
   html = setMeta(html, 'property', 'og:url', url)
   html = setMeta(html, 'property', 'og:title', route.title)
   html = setMeta(html, 'name', 'twitter:title', route.title)
+  html = setMeta(html, 'property', 'og:image', `${siteUrl}/share/${image}.jpg`)
+  html = setMeta(html, 'name', 'twitter:image', `${siteUrl}/share/${image}.jpg`)
+  if (image !== 'home') html = setMeta(html, 'property', 'og:image:alt', route.title)
   for (const [attr, key] of [['name', 'description'], ['property', 'og:description'], ['name', 'twitter:description']]) html = setMeta(html, attr, key, route.description)
   const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': route.graph }).replace(/</g, '\\u003c')
   html = html.replace('</head>', () => `  <script type="application/ld+json">${data}</script>\n  </head>`)
@@ -163,7 +167,11 @@ export default function seoPages() {
       const { url, routes } = buildRoutes(await loadData(config.root))
       const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
       // Unknown addresses are rewritten to "/", so index.html is the home page
-      for (const route of routes) fs.writeFileSync(path.join(outDir, `${route.path === '/' ? 'index' : route.path.slice(1)}.html`), renderRoute(template, url, route))
+      for (const route of routes) {
+        const own = route.path.slice(1)
+        const image = own && fs.existsSync(path.join(outDir, 'share', `${own}.jpg`)) ? own : 'home'
+        fs.writeFileSync(path.join(outDir, `${own || 'index'}.html`), renderRoute(template, url, route, image))
+      }
       const today = new Date().toISOString().slice(0, 10)
       fs.writeFileSync(
         path.join(outDir, 'sitemap.xml'),

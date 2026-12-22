@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import BackLink from '../components/BackLink'
-import { GitHubIcon } from '../components/BrandIcons'
+import { GitHubIcon, WhatsAppIcon } from '../components/BrandIcons'
 import Heading from '../components/Heading'
 import { TLink } from '../components/TransitionLink'
 import WallSlot from '../components/WallSlot'
+import { whatsappLink } from '../data/site'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { preloadImage, wallReady } from '../lib/wall'
 
@@ -138,6 +139,19 @@ const DetailPage = ({ entry }) => {
             ))}
           </ul>
         </section>
+
+        {entry.pitch && (
+          <section className="cut mt-16 flex flex-col items-start gap-6 border border-line bg-sheet p-7 sm:p-10 lg:mt-24 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="text-[clamp(1.7rem,3vw,2.4rem)]">Need something like this?</h2>
+              <p className="mt-3 max-w-lg text-[1.1rem] text-soft">Send me a short description of what you have in mind. WhatsApp is the quickest way to reach me.</p>
+            </div>
+            <a href={whatsappLink(entry.pitch)} target="_blank" rel="noopener noreferrer" className="btn btn-main shrink-0">
+              <WhatsAppIcon className="h-5 w-5" />
+              Discuss your project
+            </a>
+          </section>
+        )}
 
         <TLink to={entry.next.to} className="group mt-20 block border-t border-line pt-8 lg:mt-28">
           <span className="text-soft">Next {entry.next.kind}</span>

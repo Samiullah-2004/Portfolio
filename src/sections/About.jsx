@@ -6,10 +6,10 @@ import WallSlot from '../components/WallSlot'
 import { certifications, education, openSource } from '../data/education'
 
 const strengths = [
-  ['AI and RAG products', 'Pipelines built from scratch (chunking, embeddings, pgvector search) and features on Gemini and Groq.'],
-  ['Real-time systems', 'WebRTC video, Socket.IO and live AI video with per-second credit billing and clean session recovery.'],
-  ['Payments and billing', 'Stripe, Flutterwave and Squad with signed webhooks, credits, plans and pricing in more than one currency.'],
-  ['Design to deployment', 'Design systems and responsive interfaces, then tests, CI, Docker and releases to Vercel, Railway and Hostinger.'],
+  ['AI features', 'Chatbots that answer from your own documents, plus photo, voice and video tools. I built the document search (RAG) from scratch.'],
+  ['Real-time apps', 'Video calls, live chat, shared editing and order tracking that update the moment something changes.'],
+  ['Payments and billing', 'Card payments with Stripe, Flutterwave and Squad, with plans, credits and prices in more than one currency.'],
+  ['Design to launch', 'Screens that work on any phone or computer, tested, then released to Vercel, Railway or Hostinger.'],
 ]
 
 const About = () => (
@@ -20,15 +20,15 @@ const About = () => (
           <Heading className="h-section">Based in Lahore, working anywhere</Heading>
           <div className="mt-6 flex max-w-xl flex-col gap-4 text-[1.1rem] text-soft">
             <p>
-              I'm Samiullah. I look after the whole product: the design system, the API, the database, the payments, the tests and the
-              release.
+              I'm Samiullah. When you work with me, one person looks after the whole product: the design, the API, the database, the
+              payments, the tests and the release. You explain it once, and nothing gets lost between teams.
             </p>
             <p>
               At JayTech Elite Firm I co-built SmokeScreen V2 with the Lead Developer, and I still fix production issues on it. Before that I
               finished web development internships at Qwetrum Technologies and Decode Labs. I'm studying computer science and take on freelance
               projects through Upwork.
             </p>
-            <p className="font-medium text-ink">I'm open to remote full-stack roles and freelance projects.</p>
+            <p className="font-medium text-ink">I'm open to freelance projects and remote full-stack roles.</p>
           </div>
           <LocalTime className="mt-6" />
         </div>
@@ -39,7 +39,8 @@ const About = () => (
         />
       </div>
 
-      <dl className="mt-16 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4">
+      <h3 className="mt-16 text-[clamp(1.7rem,3vw,2.4rem)] lg:mt-10">What I can build for you</h3>
+      <dl className="mt-7 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {strengths.map(([title, text]) => (
           <div key={title} className="border-t-4 border-[#0f42cf] pt-4">
             <dt className="font-display text-[1.3rem] font-bold leading-tight tracking-tight">{title}</dt>

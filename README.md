@@ -26,7 +26,7 @@ Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each sectio
 | Contact | A board that spells any word you type, ready to send on WhatsApp |
 
 - **Real 3D:** three.js, loaded separately so the text never waits for it. Plain images take over if a device can't draw 3D, and quality steps down by itself on slow graphics.
-- **Day and night** themes, remembered between visits.
+- **Dark by default**, with a light theme one click away. The choice is remembered.
 - **Search everything** with Ctrl K or `/`.
 - **Accessible:** keyboard friendly, visible focus, skip link, and an animations on/off switch.
 - **Search engines:** the build writes a complete HTML page for every route, with structured data and a sitemap.

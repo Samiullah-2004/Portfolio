@@ -23,7 +23,7 @@ const AllProjects = () => {
           All projects
         </Heading>
         <p className="mt-4 max-w-xl text-[1.15rem] text-soft">
-          Everything I've built, from client work and AI products to the small apps where I learned the basics.
+          Client work, AI products, an online store, real-time apps and more. Pick one to see what it does and how I built it.
         </p>
       </div>
 

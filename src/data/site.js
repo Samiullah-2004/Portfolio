@@ -27,7 +27,7 @@ export const socials = [
 ]
 
 /** A link that opens a WhatsApp chat with me, with the first message already typed. */
-export const whatsappLink = (text = "Hi Samiullah, I saw your portfolio and I'd like to talk.") =>
+export const whatsappLink = (text = "Hi Samiullah, I saw your portfolio and I'd like to talk about a project.") =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
 
 // Sections on the home page, in order. `id` must match the section's DOM id.

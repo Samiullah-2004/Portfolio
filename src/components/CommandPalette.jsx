@@ -92,7 +92,7 @@ const CommandPalette = () => {
         hidden: true,
         run: () => go(s.project ? `/${s.project.slug}` : '/#stack'),
       })),
-      { group: 'Settings', icon: night ? Sun : Moon, title: night ? 'Switch to day' : 'Switch to night', words: 'theme dark light mode', stay: true, run: () => setTheme(night ? 'day' : 'night') },
+      { group: 'Settings', icon: night ? Sun : Moon, title: night ? 'Switch to light' : 'Switch to dark', words: 'theme mode day night', stay: true, run: () => setTheme(night ? 'day' : 'night') },
       { group: 'Settings', icon: Sparkles, title: reduced ? 'Turn animations on' : 'Turn animations off', words: 'motion reduce calm', stay: true, run: () => setReducedMotion(!reduced) },
       ...socials.map((s) => ({ group: 'Profiles', icon: socialIcon[s.id], title: s.label, words: 'social profile', run: () => openTab(s.href) })),
     ],

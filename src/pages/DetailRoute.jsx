@@ -28,6 +28,7 @@ const projectEntry = (p) => {
     liveLabel: p.liveLabel,
     repo: p.repo,
     related: p.related,
+    pitch: `Hi Samiullah, I saw ${p.title} on your portfolio and I'd like to talk about a project.`,
     next: { to: `/${next.slug}`, title: next.title, kind: 'project' },
   }
 }

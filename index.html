@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="night">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Samiullah Akram, Full-Stack Developer in Lahore, Pakistan</title>
     <meta
       name="description"
-      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
+      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
     <meta name="author" content="Samiullah Akram" />
-    <meta name="theme-color" content="#edf1f8" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0a1033" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="canonical" href="https://samiullah-portfolio-orpin.vercel.app/" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph / social previews -->
@@ -24,37 +24,38 @@
     <meta property="og:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       property="og:description"
-      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
+      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
     <meta property="og:url" content="https://samiullah-portfolio-orpin.vercel.app/" />
-    <meta property="og:image" content="https://samiullah-portfolio-orpin.vercel.app/og-image.png" />
+    <meta property="og:image" content="https://samiullah-portfolio-orpin.vercel.app/share/home.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Samiullah Akram, full-stack developer, over blue star-and-cross tilework" />
+    <meta property="og:image:alt" content="Samiullah Akram, full-stack developer, beside a wall of blue and gold star tiles" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       name="twitter:description"
-      content="Samiullah Akram is a full-stack developer in Lahore, Pakistan, building AI products, real-time apps and payment systems with React, Next.js, TypeScript and Node.js."
+      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
-    <meta name="twitter:image" content="https://samiullah-portfolio-orpin.vercel.app/og-image.png" />
+    <meta name="twitter:image" content="https://samiullah-portfolio-orpin.vercel.app/share/home.jpg" />
     <link rel="preload" href="/fonts/kufam.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Opening screen: painted before any JavaScript arrives, lifted by src/lib/intro.js -->
     <script>
       try {
-        if (localStorage.getItem('sa-theme') === 'night') {
-          document.documentElement.dataset.theme = 'night'
-          document.querySelector('meta[name="theme-color"]').content = '#0a1033'
+        if (localStorage.getItem('sa-theme') === 'day') {
+          document.documentElement.dataset.theme = 'day'
+          document.querySelector('meta[name="theme-color"]').content = '#edf1f8'
         }
       } catch (e) {}
     </script>
     <style>
       html {
-        background: #edf1f8;
-      }
-      html[data-theme='night'] {
         background: #0a1033;
+      }
+      html[data-theme='day'] {
+        background: #edf1f8;
       }
       #boot {
         --loaded: 0;
@@ -134,13 +135,13 @@
   <body>
     <div id="boot" aria-hidden="true">
       <i></i><i></i>
-      <svg viewBox="0 0 100 100"><polygon fill="#ffbe12" points="100.00,50.00 85.36,64.65 85.36,85.36 64.65,85.36 50.00,100.00 35.35,85.36 14.64,85.36 14.64,64.65 0.00,50.00 14.64,35.35 14.64,14.64 35.35,14.64 50.00,0.00 64.65,14.64 85.36,14.64 85.36,35.35" /></svg>
+      <svg viewBox="0 0 16 16"><polygon fill="#ffbe12" points="16,8 13.66,10.34 13.66,13.66 10.34,13.66 8,16 5.66,13.66 2.34,13.66 2.34,10.34 0,8 2.34,5.66 2.34,2.34 5.66,2.34 8,0 10.34,2.34 13.66,2.34 13.66,5.66" /><path fill="#0a1033" d="M5 3H11L12 4V6H10V5H6V7H11L12 8V12L11 13H5L4 12V10H6V11H10V9H5L4 8V4Z" /></svg>
     </div>
     <div id="root"></div>
     <noscript>
-      <p style="color: #0f1a4f; font: 16px/1.6 system-ui, sans-serif; padding: 2rem; position: relative; z-index: 300">
+      <p style="color: #eef2fd; font: 16px/1.6 system-ui, sans-serif; padding: 2rem; position: relative; z-index: 300">
         Samiullah Akram, full-stack developer. This portfolio needs JavaScript. Contact:
-        <a href="mailto:samiullah.akram.3009@gmail.com" style="color: #0f42cf">samiullah.akram.3009@gmail.com</a>
+        <a href="mailto:samiullah.akram.3009@gmail.com" style="color: #7fb0ff">samiullah.akram.3009@gmail.com</a>
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

@@ -21,7 +21,15 @@ const Skill = ({ item, picked, near, onPick }) => {
       {Icon ? (
         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
       ) : (
-        <img src={item.logo} alt="" loading="lazy" className={`h-[18px] w-[18px] object-contain ${item.mono ? (picked ? 'brightness-0 invert' : 'brightness-0 night:invert') : ''}`} />
+        <>
+          <img
+            src={item.logo}
+            alt=""
+            loading="lazy"
+            className={`h-[18px] w-[18px] object-contain ${item.mono ? (picked ? 'brightness-0 invert' : 'brightness-0 night:invert') : ''} ${item.night ? (picked ? 'hidden' : 'night:hidden') : ''}`}
+          />
+          {item.night && <img src={item.night} alt="" loading="lazy" className={`h-[18px] w-[18px] object-contain ${picked ? '' : 'hidden night:block'}`} />}
+        </>
       )}
       {item.name}
     </button>
@@ -41,7 +49,7 @@ const Stack = () => {
       <div className="wrap">
         <Heading className="h-section">What I build with</Heading>
         <p className="mt-4 max-w-xl text-[1.15rem] text-soft">
-          Five floors, from the screen down to the servers. Pick anything to see which projects use it.
+          Everything a product needs, from the screen down to the servers. Pick a tool to see the projects I used it in.
         </p>
       </div>
 

@@ -37,7 +37,7 @@ export const experiences = [
     period: 'Sept 2026 – Present',
     current: true,
     summary:
-      'Co-built SmokeScreen V2, a live AI video SaaS, with the Lead Developer: design system, 35+ page frontend, Express + Supabase backend, payments, admin panel, tests and deployment.',
+      'Co-built SmokeScreen V2, a live AI video platform, with the Lead Developer: the design, 35+ pages, the backend, payments, the admin panel, tests and launch. I still look after it in production.',
     link: 'https://smokescreenapp.com/',
     linkLabel: 'SmokeScreen (live)',
     meta: [
@@ -89,7 +89,7 @@ export const experiences = [
     company: 'Qwetrum Technologies',
     role: 'Web Development Intern',
     period: 'June 2026',
-    summary: 'Weekly tasks under supervisor review, ending in the Movie Browser capstone and certification.',
+    summary: 'New work every week, improved with reviewer feedback, ending in the Movie Browser app and certification.',
     meta: [
       { label: 'Period', value: 'June 2026' },
       { label: 'Role', value: 'Web Development Intern' },
@@ -118,7 +118,7 @@ export const experiences = [
     company: 'Decode Labs',
     role: 'Web Development Intern',
     period: 'July 2026',
-    summary: 'Weekly remote assignments and a vanilla JS DOM curriculum, certified after GitHub review.',
+    summary: 'Remote frontend assignments every week, delivered through GitHub, then reviewed and certified.',
     meta: [
       { label: 'Period', value: 'July 2026' },
       { label: 'Role', value: 'Web Development Intern' },

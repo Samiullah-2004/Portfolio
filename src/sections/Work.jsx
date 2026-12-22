@@ -50,9 +50,9 @@ const Work = () => {
   return (
     <section id="projects" className="section !pb-[clamp(3rem,6vw,6rem)]">
       <div className="wrap">
-        <Heading className="h-section">Work</Heading>
+        <Heading className="h-section">Products I've built</Heading>
         <p className="mt-4 max-w-xl text-[1.15rem] text-soft">
-          A live AI video platform, free tools for students, and the products I built in between.
+          A live AI video platform, an AI chatbot builder, a restaurant ordering system and more. Open one to see what it does and how I built it.
         </p>
       </div>
 
@@ -102,7 +102,7 @@ const Work = () => {
       </div>
 
       <div className="wrap mt-10">
-        <h3 className="text-[clamp(1.6rem,3vw,2.4rem)]">Smaller builds</h3>
+        <h3 className="text-[clamp(1.6rem,3vw,2.4rem)]">More projects</h3>
         <ul className="mt-6 grid gap-x-12 sm:grid-cols-2">
           {rest.map((p) => (
             <li key={p.slug} className="border-t border-line">

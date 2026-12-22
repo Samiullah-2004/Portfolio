@@ -1,4 +1,4 @@
-// Day or night. Day is the default; the visitor's choice is remembered. index.html applies the
+// Dark ("night") or light ("day"). Dark is the default; the visitor's choice is remembered. index.html applies the
 // saved theme before the first paint, so there is never a flash of the wrong one.
 
 import { useSyncExternalStore } from 'react'
@@ -8,7 +8,7 @@ const root = document.documentElement
 const listeners = new Set()
 const BAR = { day: '#edf1f8', night: '#0a1033' }
 
-export const getTheme = () => (root.dataset.theme === 'night' ? 'night' : 'day')
+export const getTheme = () => (root.dataset.theme === 'day' ? 'day' : 'night')
 
 export function onTheme(cb) {
   listeners.add(cb)

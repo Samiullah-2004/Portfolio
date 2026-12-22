@@ -9,8 +9,8 @@ export const ThemeButton = ({ className = '' }) => {
     <button
       type="button"
       onClick={() => setTheme(night ? 'day' : 'night')}
-      aria-label={night ? 'Switch to day' : 'Switch to night'}
-      title={night ? 'Switch to day' : 'Switch to night'}
+      aria-label={night ? 'Switch to light' : 'Switch to dark'}
+      title={night ? 'Switch to light' : 'Switch to dark'}
       className={`grid h-11 w-11 place-items-center text-ink transition-colors hover:text-lapis ${className}`}
     >
       <Icon className="h-5 w-5" />
