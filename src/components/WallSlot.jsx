@@ -56,7 +56,7 @@ const WallSlot = ({ mode, image, text, active, tilt, front = false, label, class
         (image ? (
           <img src={image} alt="" className="cut h-full w-full border border-line object-contain object-center" />
         ) : (
-          <div className={`tile-pattern h-full w-full ${mode === 'globe' ? 'aspect-square rounded-full' : 'cut'}`} />
+          <div className={`tile-pattern h-full w-full ${{ globe: 'aspect-square rounded-full', wave: 'lg:mt-[76px] lg:[mask-image:linear-gradient(100deg,transparent_28%,black_72%)]' }[mode] ?? 'cut'}`} />
         ))}
       {children}
     </div>

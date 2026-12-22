@@ -68,7 +68,7 @@ export function createLayouts(tiles) {
     begin(c) {
       const { rect, t, pointer } = c
       this.t = t
-      this.tall = c.vw < 1024 // stacked under the text
+      this.tall = rect.w > c.vw * 0.9 // full width, under the text
       // sized to spill past the edges of its slot
       this.p = this.tall ? (rect.w * 1.62) / cols : Math.max(rect.w * 1.66, rect.h * 1.55) / cols
       this.a = this.p * 1.9
@@ -76,7 +76,7 @@ export function createLayouts(tiles) {
         -0.62 + pointer.y * 0.05,
         -0.42 + pointer.x * 0.08,
         this.tall ? 0.34 : 0.3,
-        this.tall ? rect.x + rect.w * 0.02 : rect.x - rect.w / 2 + this.p * 17.4, // its nearest corner touches the slot's left edge
+        this.tall ? rect.x + rect.w * 0.02 : rect.x - rect.w / 2 + this.p * (cols * 0.46 + rows * 0.15), // its nearest corner touches the slot's left edge
         rect.y,
         -this.p * 2
       )

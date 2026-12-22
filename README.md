@@ -1,88 +1,74 @@
 <div align="center">
 
-# 🧑‍💻 Samiullah Akram — Full-Stack Developer Portfolio
+# Samiullah Akram, full-stack developer
 
-**A fast, animated portfolio built with React 19, GSAP, Lenis and Tailwind CSS v4.** It showcases AI-powered SaaS products, real-time systems, payment-ready platforms and my professional experience.
+**My portfolio, built as one wall of 3D ceramic tiles** inspired by the star-and-cross tilework of old Lahore.
 
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Visit_Site-2ef06a?style=for-the-badge)](https://samiullah-portfolio-orpin.vercel.app/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
-[![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
-[![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger_·_SplitText-88CE02?style=for-the-badge)](https://gsap.com)
+[**Open the site**](https://samiullah-portfolio-orpin.vercel.app/)
+
+![Portfolio preview](Webview.png)
 
 </div>
 
 ---
 
-## 📸 Preview
+## How it works
 
-![Portfolio Preview](Webview.png)
+Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each section reserves a slot, and the same tiles fly there and take a new shape:
 
----
+| Section | What the tiles become |
+| --- | --- |
+| Opening | A wall that fills the screen, then breaks apart into the page, on every visit and refresh |
+| Home | A sheet that moves like cloth. Move over it to lift tiles, click to flip them |
+| Work | A frame whose tiles turn over to show each project's screenshots |
+| Stack | Five floating floors, one per part of the stack |
+| About | A globe you can turn, with one saffron tile marking Lahore |
+| Contact | A board that spells any word you type, ready to send on WhatsApp |
 
-## ✨ Features
-
-- 🧊 **Glass cursor** — a frosted "liquid glass" lens that trails the mouse, stretches with speed, grows over links and shows a *View* label over projects (mouse devices only; touch keeps native behaviour)
-- 🎬 **Page transitions** — a two-layer curtain that names the page you're going to, on every route change
-- 🧈 **Buttery smooth scrolling** — one Lenis instance driven by the GSAP ticker, synced with ScrollTrigger
-- ✍️ **Text reveals** — SplitText character / line reveals on headings, a word-by-word highlight on the About statement
-- 🖼️ **Cursor-following previews** — hover a project or job to see its screenshot float beside the cursor; phones get inline thumbnails instead
-- 🗂️ **Stacked screenshot galleries** — sticky cards that scale back as the next one slides over
-- 🎬 **Intro on every visit** — the name draws in and fills green while a counter loads, on every open and refresh (a click or key press fast-forwards it)
-- 🌐 **Grid background** — an interactive WebGL grid in ~200 lines of plain WebGL (no three.js), ~30 fps on touch devices, paused in background tabs
-- 🔙 **Scroll restoration** — Back returns you to exactly where you were
-- ♿ **Accessible** — skip link, keyboard-friendly menu (Esc to close), visible focus rings, and an **Animations on/off** switch in the menu and footer (visitors whose device asks for reduced motion are offered it once)
-- 📱 **Responsive** — tested from 320 px phones to 1920 px desktops
-- 🔎 **SEO ready** — meta description, Open Graph / Twitter cards, JSON-LD and per-page titles
+- **Real 3D:** three.js, loaded separately so the text never waits for it. Plain images take over if a device can't draw 3D, and quality steps down by itself on slow graphics.
+- **Day and night** themes, remembered between visits.
+- **Search everything** with Ctrl K or `/`.
+- **Accessible:** keyboard friendly, visible focus, skip link, and an animations on/off switch.
+- **Search engines:** the build writes a complete HTML page for every route, with structured data and a sitemap.
 
 ---
 
-## 🗂️ Project Structure
+## Project structure
 
 ```text
 src/
-├── data/                    # ✏️ All site content lives here — edit text without touching components
-│   ├── site.js              # Name, email, socials, nav links
-│   ├── projects.js          # Every project (detail pages are generated from this)
-│   ├── experience.js        # Work experience (JayTech, Qwetrum, Decode Labs)
-│   ├── skills.js            # "My Stack" categories and logos
-│   └── education.js         # Degree, certifications, open source
-│
-├── sections/                # Home page sections: Hero, About, Stack, Experience, Projects, Education, Contact
-├── pages/                   # HomePage, AllProjects, DetailPage (projects + experience), NotFound
-├── layout/RootLayout.jsx    # Navbar, page transitions, scroll restoration, footer
-├── components/              # Navbar, GlassCursor, Preloader, HoverList, StackGallery, buttons…
-│   └── background/GridBackground.jsx
-├── hooks/                   # useLenis (smooth scroll), useReveal (scroll animations), …
-├── assets/images/           # Optimised WebP screenshots
-└── logo/                    # Tech logos + LogoLoop marquee
+├── data/            # All site content: edit text here without touching components
+├── three/           # The tile wall: engine, layouts, tile shapes, glaze, tile alphabet
+├── lib/             # Wall controller, opening, theme, motion, frame loop
+├── sections/        # Hero, Work, Stack, Experience, About, Contact
+├── pages/           # HomePage, AllProjects, DetailPage, NotFound
+├── components/      # Nav, WhatsApp button, search, WallSlot (reserves a place for the tiles)
+└── layout/          # Page changes and scroll restoration
+scripts/seo-pages.js # Writes the static HTML for every route at build time
 ```
 
 ### Adding a project
 
-1. Drop a screenshot (WebP or PNG) into `src/assets/images/projects/`.
-2. Add an entry to the `projects` array in `src/data/projects.js` (copy an existing one).
-3. Set `featured: true` to also show it under **Selected Projects** on the home page.
+1. Put screenshots (WebP or PNG) in `src/assets/images/projects/`.
+2. Add an entry to `src/data/projects.js` (copy an existing one).
+3. Set `featured: true` to give it a place in the Work section on the home page.
 
-The page at `/<slug>` and its links are created automatically.
+Its page, links, search entry and sitemap entry are created automatically.
 
 ---
 
-## 🏁 Getting Started
+## Getting started
 
 ```bash
 git clone https://github.com/Samiullah-2004/portfolio.git
 cd portfolio
 npm install
 npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+npm run lint
 ```
 
-```bash
-npm run build      # production build → dist/
-npm run preview    # preview the production build
-npm run lint       # ESLint
-```
-
-Deployed on **Vercel** (`vercel.json` rewrites every route to the SPA).
+Add `?no3d` to the address to see the version without 3D. The site is deployed on Vercel.
 
 ---
 
@@ -91,6 +77,10 @@ Deployed on **Vercel** (`vercel.json` rewrites every route to the SPA).
 ### 🎥 SmokeScreen — Live AI video SaaS *(client project, JayTech Elite Firm)*
 A creator turns on their webcam, picks a scene, and an AI model transforms them live; the output goes through OBS into WhatsApp, Telegram, Zoom and Meet. I co-built V2 (now live) with the Lead Developer: the design system and 35+ page frontend, the Express + Supabase backend, Flutterwave/Squad payments with signed webhooks and per-second credit billing, Gemini / fal.ai / MiniMax creative tools, the admin panel, Jest + Supertest tests on GitHub Actions, and deployment to Railway and Hostinger.
 **Stack:** JavaScript · Node.js · Express · Supabase (PostgreSQL, RLS) · Flutterwave · Squad · Gemini · fal.ai · MiniMax · Jest · Railway · Hostinger
+
+### 🧰 Toolbox — 35 free file tools
+PDF, video, audio and image tools for everyday users in Pakistan. Most run inside the browser, with a Rust PDF engine compiled to WebAssembly; a Python FastAPI server handles Urdu and English OCR, speech to text and more. [Source code](https://github.com/Samiullah-2004/Toolbox)
+**Stack:** Next.js · TypeScript · Rust · WebAssembly · Python · FastAPI · Docker
 
 ### 🤖 ChatSpark AI — RAG chatbot SaaS
 Upload documents, create a chatbot trained on them and embed it anywhere with one script tag. Full RAG pipeline: PDF extraction, chunking, Hugging Face embeddings, pgvector search and Groq (Llama 3.3) answers, with multi-tenant isolation and NextAuth.js v5.
@@ -116,7 +106,7 @@ Invoicing SaaS (Express + Prisma), AI resume tailoring (Next.js + Groq), an Expr
 [![GitHub](https://img.shields.io/badge/GitHub-Samiullah--2004-181717?style=flat-square&logo=github)](https://github.com/Samiullah-2004)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-samiullah--akram-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/samiullah-akram-a28461404/)
 [![Upwork](https://img.shields.io/badge/Upwork-samiullah--akram-6FDA44?style=flat-square&logo=upwork)](https://www.upwork.com/freelancers/~01ffa5cf678d8eff63)
-[![Email](https://img.shields.io/badge/Email-samiullah.akram.3009@gmail.com-2ef06a?style=flat-square&logo=gmail)](mailto:samiullah.akram.3009@gmail.com)
+[![Email](https://img.shields.io/badge/Email-samiullah.akram.3009@gmail.com-0f42cf?style=flat-square&logo=gmail)](mailto:samiullah.akram.3009@gmail.com)
 
 ---
 
@@ -126,6 +116,6 @@ Open source and free to use for personal and educational purposes. If you use it
 
 <div align="center">
 
-**Built with 💚 by Samiullah — 2026**
+**Built in Lahore by Samiullah Akram, 2026**
 
 </div>

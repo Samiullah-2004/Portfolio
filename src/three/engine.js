@@ -98,8 +98,8 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   scene.add(sun, sun.target)
 
   // ── Tiles ──────────────────────────────────────────────────────────────
-  const cols = small ? 20 : 32
-  const rows = small ? 11 : 18
+  const cols = small ? 22 : 32
+  const rows = small ? 12 : 18
   const nStars = cols * rows
   const nCross = (cols - 1) * (rows - 1)
   const count = nStars + nCross
