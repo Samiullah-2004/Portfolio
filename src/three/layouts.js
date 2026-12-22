@@ -40,17 +40,24 @@ class Frame {
 
 const fit = (rect, tiles) => Math.min(rect.w / tiles.cols, rect.h / tiles.rows)
 
+/** Stars across and down: fewer on phones. */
+export const gridFor = (small) => (small ? { cols: 22, rows: 12 } : { cols: 32, rows: 18 })
+
+/** Width of one tile when the wall covers the window, in pixels. On a tall window the wall lies on its side. */
+export const coverPitch = ({ cols, rows }, vw, vh) => {
+  const [across, down] = vh > vw ? [rows, cols] : [cols, rows]
+  return Math.max(vw / (across - 2), vh / (down - 2))
+}
+
 export function createLayouts(tiles) {
-  const { cols, rows, count, gx, gy, isStar, index } = tiles
+  const { cols, rows, count, gx, gy, isStar, index, rand } = tiles
 
   /** Flat against the glass, larger than the window. Used by the intro and page changes. */
   const cover = {
     frame: new Frame(),
     begin(c) {
       this.turn = c.vh > c.vw
-      const across = this.turn ? rows : cols
-      const down = this.turn ? cols : rows
-      this.p = Math.max(c.vw / (across - 2), c.vh / (down - 2))
+      this.p = coverPitch(tiles, c.vw, c.vh)
       this.frame.set(0, 0, 0, 0, 0, 0)
     },
     place(i, out) {
@@ -58,6 +65,24 @@ export function createLayouts(tiles) {
       const y = this.turn ? gx[i] : gy[i]
       this.frame.apply(x * this.p, y * this.p, 0, out)
       out.s = this.p * 1.012
+    },
+  }
+
+  /** Each tile behind its place in `cover`, face down and too small to see: where the opening starts. */
+  const loose = {
+    begin(c) {
+      cover.begin(c)
+      this.deep = Math.max(c.vw, c.vh) * 0.35
+    },
+    place(i, out) {
+      cover.place(i, out)
+      const a = rand[i] * Math.PI * 2
+      out.z = -this.deep
+      out.qx = Math.cos(a)
+      out.qy = Math.sin(a)
+      out.qz = 0
+      out.qw = 0
+      out.s = 0
     },
   }
 
@@ -236,5 +261,5 @@ export function createLayouts(tiles) {
     },
   }
 
-  return { cover, wave, panel, word: panel, layers, globe, land, layerOf }
+  return { cover, loose, wave, panel, word: panel, layers, globe, land, layerOf }
 }

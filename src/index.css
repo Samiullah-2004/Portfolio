@@ -159,6 +159,11 @@
 html[data-wall='off'] #wall { display: none; }
 html[data-wall-front='slot'] #wall { z-index: 5; }
 html[data-wall-front='all'] #wall { z-index: 150; }
+html[data-wall-front='boot'] #wall { z-index: 300; } /* on top of the opening drawing */
+
+/* The opening's gold star on its way to the menu bar, where it is the logo */
+.boot-star { position: fixed; left: 0; top: 0; z-index: 301; pointer-events: none; transform-origin: 0 0; }
+html[data-star='away'] [data-mark] { visibility: hidden; }
 
 /* Shown in a slot's place when the device can't draw 3D */
 .tile-pattern {

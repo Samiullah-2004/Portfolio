@@ -9,8 +9,10 @@ import { isReducedMotion, onMotion } from './motion'
 import { getTheme, onTheme } from './theme'
 
 const root = document.documentElement
+const no3d = new URLSearchParams(location.search).has('no3d') // read now: a redirect drops it from the address
 const slots = new Set()
 let engine = null
+let pitch = () => 0
 let active = null
 let held = true // covering the page (intro or page change): ignore slots
 let stop = null
@@ -23,7 +25,12 @@ let settle
 export const wallReady = new Promise((resolve) => (settle = resolve))
 export const wallOn = () => running && !off
 
+let settleLoaded
+/** Resolves once three.js is here, with the width of a tile when the wall covers the window; 0 if there is no 3D. */
+export const wallLoaded = new Promise((resolve) => (settleLoaded = resolve))
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const frames = (n) => new Promise((r) => (function next() { n-- > 0 ? requestAnimationFrame(next) : r() })())
 const COVER = { mode: 'cover', opts: {} }
 
 // Does the page need to show plain images right now? (No 3D here, not ready yet, or the graphics
@@ -48,6 +55,7 @@ const fail = () => {
   stop = null
   delete root.dataset.wallFront
   setOff(true)
+  settleLoaded(0)
   settle(false)
 }
 
@@ -142,6 +150,21 @@ export function updateSlot(slot, mode, opts) {
 export const preloadImage = (src) => src && engine?.preload(src)
 export const spinGlobe = (px) => engine?.spinBy(px)
 
+// ── The opening ────────────────────────────────────────────────────────────
+
+/** Width of one tile when the wall covers the window, in pixels. */
+export const tilePitch = () => pitch()
+
+/** Clay tiles rise into the drawn pattern from the middle outwards, and take their glaze once they lie flat. */
+export async function buildWall({ duration, spread }) {
+  if (!running) return
+  engine.goTo({ mode: 'loose', opts: {} }, { instant: true })
+  await frames(3) // drawn once, so nothing of the finished wall shows
+  if (!running) return
+  setFront('boot')
+  engine.goTo({ ...COVER }, { duration, spread, from: 'centre' })
+}
+
 // ── Covering the page ──────────────────────────────────────────────────────
 
 /** Fill the window with tiles, in front of everything. */
@@ -177,9 +200,12 @@ export async function startWall(canvas) {
   if (started) return
   started = true
   try {
-    if (new URLSearchParams(location.search).has('no3d')) throw new Error('3D switched off in the address')
-    const { createEngine } = await import('../three/engine')
+    if (no3d) throw new Error('3D switched off in the address')
+    const { createEngine, coverPitch, gridFor } = await import('../three/engine')
     const small = Math.min(window.innerWidth, window.innerHeight) < 600
+    pitch = () => coverPitch(gridFor(small), canvas.clientWidth, canvas.clientHeight)
+    settleLoaded(pitch())
+    await wait(0) // tell the drawing before the browser is busy building the tiles
     engine = createEngine(canvas, { small, theme: getTheme(), calm: isReducedMotion(), onFail: fail, onLost: () => setLost(true), onRestored: () => setLost(false) })
   } catch (err) {
     if (import.meta.env.DEV) console.info('3D wall unavailable:', err)

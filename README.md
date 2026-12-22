@@ -18,14 +18,15 @@ Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each sectio
 
 | Section | What the tiles become |
 | --- | --- |
-| Opening | A wall that fills the screen, then breaks apart into the page, on every visit and refresh |
+| Opening | A star drawn with compass and ruler and filled with gold. The view pulls back to a drawn pattern, clay tiles rise into it, take their glaze and fly off into the page, and the gold star becomes the logo. On every visit and refresh |
 | Home | A sheet that moves like cloth. Move over it to lift tiles, click to flip them |
 | Work | A frame whose tiles turn over to show each project's screenshots |
 | Stack | Five floating floors, one per part of the stack |
 | About | A globe you can turn, with one saffron tile marking Lahore |
 | Contact | A board that spells any word you type, ready to send on WhatsApp |
 
-- **Real 3D:** three.js, loaded separately so the text never waits for it. Plain images take over if a device can't draw 3D, and quality steps down by itself on slow graphics.
+- **An opening that starts at once:** it is written into the HTML and drawn in its own thread, so it keeps moving while the 3D scene is built. A click, a key or a scroll speeds it up.
+- **Real 3D:** three.js, in a file of its own. Plain images take over if a device can't draw 3D, and quality steps down by itself on slow graphics.
 - **Dark by default**, with a light theme one click away. The choice is remembered.
 - **Search everything** with Ctrl K or `/`.
 - **Accessible:** keyboard friendly, visible focus, skip link, and an animations on/off switch.
@@ -37,6 +38,7 @@ Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each sectio
 
 ```text
 src/
+├── boot/            # The opening drawing, written into index.html by scripts/inline-boot.js
 ├── data/            # All site content: edit text here without touching components
 ├── three/           # The tile wall: engine, layouts, tile shapes, glaze, tile alphabet
 ├── lib/             # Wall controller, opening, theme, motion, frame loop

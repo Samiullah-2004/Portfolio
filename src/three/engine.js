@@ -32,7 +32,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { createFace, createGlaze } from './glaze'
-import { createLayouts } from './layouts'
+import { coverPitch, createLayouts, gridFor } from './layouts'
 import { spell } from './font'
 import { crossGeometry, starGeometry, THICKNESS } from './shapes'
 
@@ -45,11 +45,11 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3)
 const THEMES = {
   day: {
     lapis: '#0f42cf', deep: '#0a2382', white: '#f4f7fc', turq: '#10a8a2', saffron: '#ffbe12',
-    line: '#f4f7fc', crossLine: '#0f42cf', sun: 2.5, env: 0.62, shadow: 0.2, exposure: 1,
+    line: '#f4f7fc', crossLine: '#0f42cf', clay: '#c4774c', sun: 2.5, env: 0.62, shadow: 0.2, exposure: 1,
   },
   night: {
     lapis: '#1a50e2', deep: '#0f2fa0', white: '#c9d8f4', turq: '#12b3ac', saffron: '#ffc21a',
-    line: '#dbe5ff', crossLine: '#0f42cf', sun: 1.9, env: 0.5, shadow: 0.5, exposure: 0.95,
+    line: '#dbe5ff', crossLine: '#0f42cf', clay: '#bd6f45', sun: 1.9, env: 0.5, shadow: 0.5, exposure: 0.95,
   },
 }
 
@@ -79,6 +79,8 @@ function studio(renderer) {
   return env
 }
 
+export { coverPitch, gridFor }
+
 export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRestored }) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.outputColorSpace = SRGBColorSpace
@@ -98,8 +100,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   scene.add(sun, sun.target)
 
   // ── Tiles ──────────────────────────────────────────────────────────────
-  const cols = small ? 22 : 32
-  const rows = small ? 12 : 18
+  const { cols, rows } = gridFor(small)
   const nStars = cols * rows
   const nCross = (cols - 1) * (rows - 1)
   const count = nStars + nCross
@@ -133,8 +134,9 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   blank.needsUpdate = true
   const faces = [createFace(blank), createFace(blank)]
   const paint = {}
-  const starColors = { line: { value: new Color() }, centre: { value: new Color() } }
-  const crossColors = { line: { value: new Color() }, centre: { value: new Color() } }
+  const clay = { value: new Color() }
+  const starColors = { line: { value: new Color() }, centre: { value: new Color() }, clay }
+  const crossColors = { line: { value: new Color() }, centre: { value: new Color() }, clay }
 
   const makeMesh = (geo, amount, kind, colors, offset) => {
     const mesh = new InstancedMesh(geo, createGlaze({ kind, light: small, faces, colors }), amount)
@@ -150,6 +152,9 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     const glaze = new InstancedBufferAttribute(new Float32Array(amount * 4), 4)
     glaze.setUsage(DynamicDrawUsage)
     geo.setAttribute('aGlaze', glaze)
+    const fired = new InstancedBufferAttribute(new Float32Array(amount).fill(1), 1)
+    fired.setUsage(DynamicDrawUsage)
+    geo.setAttribute('aFired', fired)
     scene.add(mesh)
     return mesh
   }
@@ -189,6 +194,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   const col = new Float32Array(count * 4)
   const colTo = new Float32Array(count * 4)
   const colAt = new Float32Array(count) // when the new colour may start
+  const fireAt = new Float32Array(count) // when the glaze is poured over a clay tile
 
   const state = {
     slot: null, // { mode, rect(), opts }
@@ -213,6 +219,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     d: 1000,
     springs: false,
     recolour: false,
+    firing: false,
     disposed: false,
     lit: null,
     level: 0,
@@ -277,7 +284,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
       else setCol(i, paint.lapis, 0)
     },
   }
-  const patternFor = (mode) => ({ cover: 'kashi', wave: 'kashi', panel: 'frame', word: 'word', layers: 'layers', globe: 'globe' })[mode]
+  const patternFor = (mode) => ({ loose: 'kashi', cover: 'kashi', wave: 'kashi', panel: 'frame', word: 'word', layers: 'layers', globe: 'globe' })[mode]
   let variant = 0
   const repaint = (when) => {
     const fn = patterns[patternFor(state.mode)]
@@ -295,6 +302,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     starColors.centre.value.set(t.saffron)
     crossColors.line.value.set(t.crossLine)
     crossColors.centre.value.set(t.turq)
+    clay.value.set(t.clay)
     core.material.color.set(t.deep)
     sun.intensity = t.sun
     scene.environmentIntensity = t.env
@@ -424,6 +432,13 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
       delay[i] = (base * 0.7 + rand[i] * 0.3) * state.morphSpread
     }
     repaint((i) => state.time + delay[i] + state.morphDur * 0.3)
+    // the opening: bare clay on its way up, glazed as soon as it lies in its place
+    if (slot.mode === 'loose') {
+      fireAt.fill(Infinity)
+      state.firing = true
+    } else if (fireAt[0] === Infinity) {
+      for (let i = 0; i < count; i++) fireAt[i] = instant ? 0 : state.time + delay[i] + state.morphDur * 0.88
+    }
     state.dirty = 3
   }
 
@@ -553,7 +568,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     const photoTarget = state.mode === 'panel' && state.shown && state.shown === state.wanted && !flips && !morphing ? 1 : 0
     const fading = Math.abs(photo.material.opacity - photoTarget) > 0.004
     const alive = (layout.moving && !state.calm && onScreen) || layout.moving === true && state.mode === 'layers'
-    const busy = morphing || flips || fading || alive || state.springs || state.recolour || (rectMoved && (onScreen || state.wasOnScreen)) || (pointerMoving && onScreen)
+    const busy = morphing || flips || fading || alive || state.springs || state.recolour || (state.firing && fireAt[0] < Infinity) || (rectMoved && (onScreen || state.wasOnScreen)) || (pointerMoving && onScreen)
     if (busy) state.dirty = Math.max(state.dirty, 2)
     if (onScreen !== state.wasOnScreen) state.dirty = 3 // draw the empty window once, or old tiles stay behind
     state.wasOnScreen = onScreen
@@ -676,6 +691,20 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
       b.array.set(col.subarray(nStars * 4))
       a.needsUpdate = b.needsUpdate = true
       state.recolour = painting
+    }
+
+    if (state.firing) {
+      const a = stars.geometry.attributes.aFired
+      const b = crosses.geometry.attributes.aFired
+      let bare = false
+      for (let i = 0; i < count; i++) {
+        const v = clamp01((t - fireAt[i]) / 0.34)
+        if (i < nStars) a.array[i] = v
+        else b.array[i - nStars] = v
+        if (v < 1) bare = true
+      }
+      a.needsUpdate = b.needsUpdate = true
+      state.firing = bare
     }
 
     // crisp screenshot

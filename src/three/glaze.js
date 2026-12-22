@@ -1,5 +1,6 @@
 // The tile material: a glossy ceramic glaze with a hand-painted motif, where either face of a
-// tile can show its piece of a screenshot instead.
+// tile can show its piece of a screenshot instead. In the opening a tile starts as bare clay and the
+// glaze is poured over it, from its middle outwards.
 
 import { MeshPhysicalMaterial, MeshStandardMaterial, Vector4 } from 'three'
 import { STAR_EDGE } from './shapes'
@@ -21,6 +22,7 @@ export function createGlaze({ kind, light, faces, colors }) {
       uMixB: faces[1].mix,
       uLine: colors.line,
       uCentre: colors.centre,
+      uClay: colors.clay,
     })
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -28,16 +30,19 @@ export function createGlaze({ kind, light, faces, colors }) {
         `#include <common>
         attribute vec2 aHome;
         attribute vec4 aGlaze; // rgb + how strongly the motif is painted
+        attribute float aFired; // 0 bare clay, 1 glazed all over
         varying vec2 vHome;
         varying vec4 vGlaze;
         varying vec3 vLocal;
-        varying float vFace;`
+        varying float vFace;
+        varying float vFired;`
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vHome = aHome;
         vGlaze = aGlaze;
+        vFired = aFired;
         vLocal = position;
         vFace = normal.z;`
       )
@@ -56,7 +61,9 @@ export function createGlaze({ kind, light, faces, colors }) {
         varying vec2 vHome;
         varying vec4 vGlaze;
         varying vec3 vLocal;
+        uniform vec3 uClay;
         varying float vFace;
+        varying float vFired;
         float starField(vec2 p) {
           p = abs(p);
           return min(max(p.x, p.y), (p.x + p.y) * 0.70710678) / ${STAR_EDGE.toFixed(6)};
@@ -96,7 +103,22 @@ export function createGlaze({ kind, light, faces, colors }) {
         float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
         vec3 photo = sideA ? textureGrad(uTexA, uv, dx, dy).rgb : textureGrad(uTexB, uv, dx, dy).rgb;
         float showPhoto = isFace * inside * (sideA ? uMixA : uMixB);
-        diffuseColor.rgb = mix(glaze, photo, showPhoto);`
+        diffuseColor.rgb = mix(glaze, photo, showPhoto);
+        float poured = vFired >= 1.0 ? 1.0 : 1.0 - smoothstep(vFired * 0.82 - 0.06, vFired * 0.82, length(vLocal.xy) + 0.02);
+        diffuseColor.rgb = mix(uClay * (0.86 + 0.28 * vGlaze.g), diffuseColor.rgb, poured);`
+      )
+      // clay is matt, glaze is wet
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix(0.95, roughnessFactor, poured);`
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          material.clearcoat *= poured;
+        #endif`
       )
   }
   mat.customProgramCacheKey = () => `glaze-${kind}-${light}`
