@@ -25,11 +25,14 @@ const useSection = (home) => {
 }
 
 const Nav = () => {
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
   const home = pathname === '/'
   const section = useSection(home)
   const open = useOpen()
-  const [menu, setMenu] = useState(false)
+  // Remember where the menu was opened, so any change of page closes it
+  const [menuAt, setMenuAt] = useState(null)
+  const menu = menuAt === key
+  const setMenu = (next) => setMenuAt(next ? key : null)
   const [scrolled, setScrolled] = useState(false)
   const button = useRef(null)
   const sheet = useRef(null)
@@ -52,7 +55,7 @@ const Nav = () => {
     const opener = button.current
     sheet.current?.querySelector('a')?.focus({ preventScroll: true })
     const key = (e) => {
-      if (e.key === 'Escape') setMenu(false)
+      if (e.key === 'Escape') setMenuAt(null)
       if (e.key !== 'Tab') return
       const all = [button.current, ...sheet.current.querySelectorAll('a, button')]
       const i = all.indexOf(document.activeElement)
@@ -60,7 +63,7 @@ const Nav = () => {
       all[(i + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus()
     }
     const wide = window.matchMedia('(min-width: 1024px)')
-    const close = () => wide.matches && setMenu(false)
+    const close = () => wide.matches && setMenuAt(null)
     window.addEventListener('keydown', key)
     wide.addEventListener('change', close)
     return () => {
@@ -105,7 +108,10 @@ const Nav = () => {
           <div className="flex items-center">
             <button
               type="button"
-              onClick={openPalette}
+              onClick={() => {
+                if (menu) leave()
+                openPalette()
+              }}
               aria-label="Search the site"
               title="Search (Ctrl K)"
               className="grid h-11 w-11 place-items-center text-ink transition-colors hover:text-lapis"

@@ -27,16 +27,16 @@ const AllProjects = () => {
         </p>
       </div>
 
-      <div ref={ref} className="wrap mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
-        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground px-[clamp(0.6rem,3vw,3rem)] py-3 lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent lg:p-0">
-          <WallSlot mode="panel" image={shown.images[0]} front label={`${shown.title} screenshot`} className="mx-auto aspect-[16/9] w-full max-lg:max-w-[calc(46svh*16/9)]" />
+      <div ref={ref} className="wrap mt-6 sideways:grid sideways:grid-cols-2 sideways:gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground px-[clamp(0.6rem,3vw,3rem)] py-3 sideways:order-2 sideways:top-0 sideways:mx-0 sideways:flex sideways:h-screen sideways:items-center sideways:bg-transparent sideways:px-0 sideways:pb-2 sideways:pt-[72px] lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent lg:p-0">
+          <WallSlot mode="panel" image={shown.images[0]} front label={`${shown.title} screenshot`} className="mx-auto aspect-[16/9] w-full max-lg:max-w-[calc(46svh*16/9)] sideways:max-w-[calc((100svh-84px)*16/9)]" />
         </div>
         <ul className="pb-[24svh] lg:py-[16vh]" onPointerLeave={() => setHovered(null)}>
           {projects.map((p, i) => (
             <li key={p.slug} data-step={i} className="border-t border-line last:border-b">
               <TLink
                 to={`/${p.slug}`}
-                onPointerMove={(e) => e.pointerType === 'mouse' && setHovered(i)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(i)}
                 onFocus={() => setHovered(i)}
                 onBlur={() => setHovered(null)}
                 className="block py-6 lg:py-7"

@@ -22,7 +22,9 @@ export function onFrame(fn, order = 10) {
     raf = requestAnimationFrame(tick)
   }
   return () => {
-    steps.splice(steps.indexOf(step), 1)
+    const at = steps.indexOf(step)
+    if (at < 0) return // already stopped
+    steps.splice(at, 1)
     if (!steps.length) {
       cancelAnimationFrame(raf)
       raf = 0

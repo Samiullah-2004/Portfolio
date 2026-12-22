@@ -217,6 +217,8 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     lit: null,
     level: 0,
     odd: false,
+    remeasure: false,
+    wantedAt: 0,
   }
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, px: 1e5, py: 1e5, active: false, moved: 0 }
   const rect = { x: 0, y: 0, w: 1, h: 1 }
@@ -307,14 +309,17 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   const textures = new Map() // src -> { promise, tex, w, h, used }
   const loadTexture = (src) => {
     let entry = textures.get(src)
+    if (entry?.failed && state.time > entry.retryAt) entry = null
     if (entry) return entry
     entry = { tex: null, ok: false }
     entry.promise = (async () => {
-      const blob = await (await fetch(src)).blob()
+      const res = await fetch(src)
+      if (!res.ok) throw new Error(`${res.status} ${src}`)
+      const blob = await res.blob()
       const opts = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
       Object.assign(opts, { resizeWidth: small ? 1080 : 1536, resizeQuality: 'high' })
       const bmp = await createImageBitmap(blob, opts)
-      if (state.disposed) return bmp.close()
+      if (state.disposed || textures.get(src) !== entry) return bmp.close()
       const tex = new Texture(bmp)
       tex.colorSpace = SRGBColorSpace
       tex.flipY = false
@@ -329,6 +334,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
       entry.ok = true
     })().catch(() => {
       entry.failed = true
+      entry.retryAt = state.time + 3
     })
     textures.set(src, entry)
     // keep a handful on the graphics card; the rest can be fetched from the browser cache again
@@ -366,11 +372,17 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     let end = 0
     for (let i = 0; i < count; i++) {
       const wait = origin ? origin(i) : ((gx[i] / cols + 0.5) * 0.75 + (0.5 - gy[i] / rows) * 0.25) * spread + rand[i] * 0.06
+      if (flipAt[i] > -1e5) turns[i] = (turns[i] + 1) % 2 // its last turn ended this very frame
       flipAt[i] = state.time + (state.calm ? 0 : wait)
       end = Math.max(end, flipAt[i])
     }
     state.flipDur = state.calm ? 0.001 : 0.72
     state.flipEnd = end + state.flipDur
+  }
+  const want = (slot) => {
+    const src = slot.mode === 'panel' ? slot.opts.image ?? null : null
+    if (src !== state.wanted) state.wantedAt = state.time
+    state.wanted = src
   }
   const flipping = () => state.time < state.flipEnd
   const updatePhoto = () => {
@@ -382,7 +394,8 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     }
     const entry = loadTexture(state.wanted)
     if (entry.ok) startFlip(state.wanted, entry)
-    else if (entry.failed) state.wanted = state.shown
+    // failed, or slow to arrive: show plain tiles, never another project's picture
+    else if (state.shown !== null && (entry.failed || state.time - state.wantedAt > 0.7)) startFlip(null, null)
   }
 
   // ── Moving between slots ───────────────────────────────────────────────
@@ -397,7 +410,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     state.mode = slot.mode
     state.lit = slot.mode === 'word' ? spell(slot.opts.text ?? '', cols, rows) : null
     ctx.opts = slot.opts
-    state.wanted = slot.mode === 'panel' ? slot.opts.image ?? null : null
+    want(slot)
     const instant = move.instant || state.calm || !state.hasPose
     state.morphDur = instant ? 0.001 : move.duration ?? 1.15
     state.morphSpread = instant ? 0 : move.spread ?? 0.55
@@ -418,7 +431,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   const refresh = () => {
     if (!state.slot) return
     ctx.opts = state.slot.opts
-    if (state.mode === 'panel') state.wanted = state.slot.opts.image ?? null
+    want(state.slot)
     if (state.mode === 'word') {
       const before = state.lit
       state.lit = spell(state.slot.opts.text ?? '', cols, rows)
@@ -471,7 +484,8 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
   const resize = () => {
     const w = canvas.clientWidth || window.innerWidth
     const h = canvas.clientHeight || window.innerHeight
-    if (w === state.vw && h === state.vh) return
+    if (!w || !h || (w === state.vw && h === state.vh && !state.remeasure)) return
+    state.remeasure = false
     state.vw = w
     state.vh = h
     state.d = h / 2 / Math.tan((FOV * Math.PI) / 360)
@@ -722,7 +736,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     renderer.shadowMap.autoUpdate = level < 1
     sun.castShadow = !small && level < 3
     if (level >= 2) state.ratio = Math.max(0.7, Math.min(window.devicePixelRatio || 1, 1.75) * (level === 2 ? 0.8 : 0.7))
-    state.vw = 0 // measure the canvas again
+    state.remeasure = true
     state.dirty = 3
   }
 
@@ -743,7 +757,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     photo.material.opacity = 0
     state.shown = null
     state.lost = false
-    state.vw = 0
+    state.remeasure = true
     onRestored?.()
   })
   // A shader that won't compile leaves nothing to look at: use the plain images instead
@@ -783,7 +797,7 @@ export function createEngine(canvas, { small, theme, calm, onFail, onLost, onRes
     wake: () => {
       state.dirty = 3
     },
-    info: () => ({ mode: state.mode, shown: state.shown, wanted: state.wanted, count, dpr: renderer.getPixelRatio(), level: state.level, ...renderer.info.render }),
+    info: () => ({ mode: state.mode, shown: state.shown, wanted: state.wanted, count, dpr: renderer.getPixelRatio(), level: state.level, askew: flipping() ? -1 : turns.reduce((n, side) => n + (side !== state.face ? 1 : 0), 0), ...renderer.info.render }),
     dispose() {
       state.disposed = true
       renderer.dispose()

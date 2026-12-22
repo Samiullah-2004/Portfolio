@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 
 /**
  * Which child (marked `data-step`) of `ref` is crossing a horizontal line in the window?
- * `line` is the height of that line as a percentage, [desktop, phone].
+ * `line` is the height of that line as a percentage, [side by side, stacked].
  */
 export function useCurrent(ref, [wide, narrow] = [50, 68]) {
   const [current, setCurrent] = useState(0)
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
+    const mq = window.matchMedia('(min-width: 1024px), ((max-height: 500px) and (orientation: landscape))')
     let io
     const start = () => {
       io?.disconnect()

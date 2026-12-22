@@ -14,16 +14,20 @@ let engine = null
 let active = null
 let held = true // covering the page (intro or page change): ignore slots
 let stop = null
+let running = false // built, warmed up and drawing
+let lost = false // the browser took the graphics away for now
+let orphaned = false // the slot the tiles were in has left the page
 
 let settle
 /** Resolves with true when the 3D wall is running, false when this device can't show it. */
 export const wallReady = new Promise((resolve) => (settle = resolve))
-export const wallOn = () => !!engine && !off
+export const wallOn = () => running && !off
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const COVER = { mode: 'cover', opts: {} }
 
-// Does the page need to show plain images right now? (No 3D here, or the graphics card gave up.)
+// Does the page need to show plain images right now? (No 3D here, not ready yet, or the graphics
+// card gave up.)
 let off = false
 const offListeners = new Set()
 export const isWallOff = () => off
@@ -39,10 +43,17 @@ const setOff = (next) => {
 
 const fail = () => {
   engine = null
+  running = false
   stop?.()
+  stop = null
   delete root.dataset.wallFront
   setOff(true)
   settle(false)
+}
+
+const setLost = (next) => {
+  lost = next
+  if (running) setOff(next)
 }
 
 const setFront = (front) => {
@@ -89,6 +100,7 @@ const pick = (force) => {
 
 const moveTo = (slot, move) => {
   active = slot
+  orphaned = false
   engine.goTo(slot, move)
   if (!held) setFront(slot.opts.front ? 'slot' : null)
 }
@@ -98,6 +110,12 @@ const step = (_, dt) => {
   if (!held) {
     const next = pick(false)
     if (next && next !== active) moveTo(next)
+    // Back or Forward to a part of a page without tiles: take them along to the nearest slot, off
+    // screen, instead of leaving them hanging over the text
+    else if (!next && orphaned) {
+      const near = pick(true)
+      if (near) moveTo(near, { instant: true })
+    }
   }
   engine.frame(dt)
 }
@@ -108,7 +126,10 @@ export function addSlot(slot) {
   if (slot.opts.image) engine?.preload(slot.opts.image)
   return () => {
     slots.delete(slot)
-    if (active === slot) active = null
+    if (active === slot) {
+      active = null
+      orphaned = true
+    }
   }
 }
 
@@ -125,7 +146,7 @@ export const spinGlobe = (px) => engine?.spinBy(px)
 
 /** Fill the window with tiles, in front of everything. */
 export async function coverPage({ instant = false } = {}) {
-  if (!engine) return
+  if (!running) return
   held = true
   active = null
   setFront('all')
@@ -137,7 +158,10 @@ let frontTimer = 0
 /** Let the tiles fly off to whichever slot is on screen. */
 export function uncoverPage({ duration = 1.25, spread = 0.65 } = {}) {
   held = false
-  if (!engine) return
+  if (!running) {
+    setOff(true) // plain images until the tiles are ready, if they ever are
+    return
+  }
   const slot = pick(true)
   if (slot) {
     moveTo(slot, { duration, spread, from: 'centre' })
@@ -156,7 +180,7 @@ export async function startWall(canvas) {
     if (new URLSearchParams(location.search).has('no3d')) throw new Error('3D switched off in the address')
     const { createEngine } = await import('../three/engine')
     const small = Math.min(window.innerWidth, window.innerHeight) < 600
-    engine = createEngine(canvas, { small, theme: getTheme(), calm: isReducedMotion(), onFail: fail, onLost: () => setOff(true), onRestored: () => setOff(false) })
+    engine = createEngine(canvas, { small, theme: getTheme(), calm: isReducedMotion(), onFail: fail, onLost: () => setLost(true), onRestored: () => setLost(false) })
   } catch (err) {
     if (import.meta.env.DEV) console.info('3D wall unavailable:', err)
     fail()
@@ -164,9 +188,15 @@ export async function startWall(canvas) {
   }
   await Promise.race([engine?.warm().catch(() => {}), wait(3000)])
   if (!engine) return // the shaders would not build
-  setOff(false)
+  running = true
+  setOff(lost)
   if (import.meta.env.DEV || location.search.includes('debug')) window.__wall = engine
-  engine.goTo({ ...COVER }, { instant: true })
+  if (held) engine.goTo({ ...COVER }, { instant: true })
+  else {
+    // The opening gave up waiting and the visitor is already reading: slip in without a show
+    const slot = pick(true)
+    if (slot) moveTo(slot, { instant: true })
+  }
   onTheme((t) => engine?.setTheme(t))
   onMotion(() => engine?.setCalm(isReducedMotion()))
 
@@ -183,5 +213,5 @@ export async function startWall(canvas) {
   window.addEventListener('resize', () => engine?.wake())
 
   stop = onFrame(step, 20)
-  settle(true)
+  settle(!lost)
 }

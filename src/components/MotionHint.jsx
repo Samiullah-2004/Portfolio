@@ -14,15 +14,21 @@ export const MotionHint = () => {
 
   useEffect(() => {
     if (!open || !shouldOfferReducedMotion()) return
-    let timer = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       // the visitor may have switched animations off (or chosen) in the meantime
       if (!shouldOfferReducedMotion()) return
       dismissMotionOffer() // offered once; never nag
       setState('shown')
-      timer = window.setTimeout(() => setState('hidden'), 14000)
     }, 3400)
     return () => window.clearTimeout(timer)
   }, [open])
+
+  // On its own, so changing page while it is up doesn't stop it from leaving
+  useEffect(() => {
+    if (state !== 'shown') return
+    const timer = window.setTimeout(() => setState('hidden'), 14000)
+    return () => window.clearTimeout(timer)
+  }, [state])
 
   if (state === 'idle') return null
   // switched off from the menu/footer while the offer is up: it no longer applies

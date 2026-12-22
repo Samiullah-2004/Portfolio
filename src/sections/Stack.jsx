@@ -45,9 +45,9 @@ const Stack = () => {
         </p>
       </div>
 
-      <div ref={ref} className="wrap lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent">
-          <WallSlot mode="layers" active={current} front className="h-[36svh] w-full lg:h-[74vh]" />
+      <div ref={ref} className="wrap sideways:grid sideways:grid-cols-2 sideways:gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground sideways:top-0 sideways:mx-0 sideways:flex sideways:h-screen sideways:items-center sideways:bg-transparent sideways:pt-[72px] lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent">
+          <WallSlot mode="layers" active={current} front className="h-[36svh] w-full sideways:h-[calc(100svh-84px)] lg:h-[74vh]" />
         </div>
 
         <ol>

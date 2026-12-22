@@ -56,18 +56,18 @@ const Work = () => {
         </p>
       </div>
 
-      <div ref={ref} className="wrap mt-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14">
-        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground px-[clamp(0.6rem,3vw,3rem)] py-3 lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent lg:p-0">
+      <div ref={ref} className="wrap mt-6 sideways:grid sideways:grid-cols-2 sideways:gap-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14">
+        <div className="sticky top-[67px] z-10 -mx-[clamp(1.25rem,4.5vw,4.5rem)] h-fit bg-ground px-[clamp(0.6rem,3vw,3rem)] py-3 sideways:order-2 sideways:top-0 sideways:mx-0 sideways:flex sideways:h-screen sideways:items-center sideways:bg-transparent sideways:px-0 sideways:pb-2 sideways:pt-[72px] lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent lg:p-0">
           <WallSlot
             mode="panel"
             image={step.image}
             front
             label={`${step.project.title} screenshot`}
-            className="mx-auto aspect-[16/9] w-full max-lg:max-w-[calc(52svh*16/9)] lg:-mr-6 xl:-mr-10"
+            className="mx-auto aspect-[16/9] w-full max-lg:max-w-[calc(52svh*16/9)] sideways:max-w-[calc((100svh-84px)*16/9)] lg:-mr-6 xl:-mr-10"
           />
         </div>
 
-        <ol className="lg:order-1">
+        <ol className="sideways:order-1 lg:order-1">
           {steps.map(({ project, chapter, first }, i) => (
             <li
               key={i}
