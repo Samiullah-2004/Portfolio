@@ -3,10 +3,11 @@ import { useLocation } from 'react-router-dom'
 import { Search, X, Menu } from 'lucide-react'
 import { navLinks, site, socials, whatsappLink } from '../data/site'
 import { lockScroll } from '../hooks/useLenis.jsx'
-import { useOpen } from '../lib/intro'
+import { useLahoreTime } from '../hooks/useLahoreTime'
+import { useOpen } from '../lib/open'
 import { openPalette } from '../lib/palette'
 import { WhatsAppIcon } from './BrandIcons'
-import StarMark from './StarMark'
+import Mark from './Mark'
 import { MotionToggle, ThemeButton } from './Toggles'
 import { TLink } from './TransitionLink'
 
@@ -29,6 +30,7 @@ const Nav = () => {
   const home = pathname === '/'
   const section = useSection(home)
   const open = useOpen()
+  const time = useLahoreTime()
   // Remember where the menu was opened, so any change of page closes it
   const [menuAt, setMenuAt] = useState(null)
   const menu = menuAt === key
@@ -43,7 +45,7 @@ const Nav = () => {
   }
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 30)
+    const on = () => setScrolled(window.scrollY > 60)
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
@@ -74,38 +76,59 @@ const Nav = () => {
     }
   }, [menu])
 
+  const wide = home && !scrolled // over the hero: one quiet row across the whole window
+
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-[100] transition-[opacity,background-color,border-color] duration-500 ${open ? '' : 'opacity-0'} ${
-          scrolled || menu ? 'border-b border-line bg-ground/92 backdrop-blur-md' : 'border-b border-transparent'
+        className={`fixed inset-x-0 top-0 z-[100] transition-[opacity,background-color] duration-500 ${open ? '' : 'opacity-0'} ${
+          menu ? 'bg-ground' : scrolled ? 'nav-veil' : ''
         }`}
       >
-        <div className="wrap flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
-          <TLink to="/" onClick={leave} className="flex items-center gap-3 font-display text-[1.1rem] font-bold tracking-tight">
-            <StarMark className="h-9 w-9" />
-            <span className="max-[380px]:sr-only">{site.name}</span>
+        <div className="wrap flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">
+          <TLink to="/" onClick={leave} aria-label={`${site.name}, home`} className="group flex min-h-11 items-center gap-3 lg:w-[16%]">
+            <Mark className="h-9 w-9 transition-colors duration-300 group-hover:text-glow" />
+            <span className={`whitespace-nowrap font-display text-[1.35rem] font-medium italic tracking-[-0.03em] transition-opacity duration-500 max-[380px]:hidden ${wide ? 'opacity-0' : ''}`}>
+              {site.name}
+            </span>
           </TLink>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((l) => (
-              <TLink
-                key={l.id}
-                to={`/#${l.id}`}
-                aria-current={section === l.id ? 'location' : undefined}
-                className="relative px-3.5 py-3 text-[1rem] font-medium text-ink transition-colors hover:text-lapis aria-[current]:text-lapis"
-              >
-                {l.label}
-                <span
-                  className={`star absolute bottom-0.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 bg-saffron transition-transform duration-500 ease-tile ${
-                    section === l.id ? 'rotate-45 scale-100' : 'scale-0'
-                  }`}
-                />
+          <div
+            aria-hidden={!wide}
+            inert={!wide}
+            className={`hidden flex-1 justify-between gap-8 pr-[4%] text-[0.95rem] leading-[1.35] transition-[opacity,transform] duration-500 min-[1200px]:flex ${wide ? '' : 'pointer-events-none -translate-y-3 opacity-0'}`}
+          >
+            <p className="min-[1440px]:whitespace-nowrap">
+              <span className="block text-soft">Currently</span>
+              {site.current.role},{' '}
+              <TLink to={site.current.link} className="link">
+                {site.current.company}
               </TLink>
-            ))}
-          </nav>
+            </p>
+            <p className="min-[1440px]:whitespace-nowrap">
+              <span className="block text-soft">Based in</span>
+              {site.location} ({time})
+            </p>
+          </div>
 
           <div className="flex items-center">
+            <nav aria-label="Main" className="mr-3 hidden items-center lg:flex">
+              {navLinks.map((l) => (
+                <TLink
+                  key={l.id}
+                  to={`/#${l.id}`}
+                  aria-current={section === l.id ? 'location' : undefined}
+                  className="relative px-2.5 py-3 text-[0.98rem] font-medium text-ink transition-colors hover:text-glow aria-[current]:text-glow xl:px-3"
+                >
+                  {l.label}
+                  <span
+                    className={`absolute inset-x-2.5 bottom-2 h-px origin-left bg-glow transition-transform duration-500 ease-suit xl:inset-x-3 ${
+                      section === l.id ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </TLink>
+              ))}
+            </nav>
             <button
               type="button"
               onClick={() => {
@@ -114,7 +137,7 @@ const Nav = () => {
               }}
               aria-label="Search the site"
               title="Search (Ctrl K)"
-              className="grid h-11 w-11 place-items-center text-ink transition-colors hover:text-lapis"
+              className="grid h-11 w-11 place-items-center text-ink transition-colors hover:text-glow"
             >
               <Search className="h-5 w-5" />
             </button>
@@ -139,7 +162,7 @@ const Nav = () => {
         ref={sheet}
         inert={!menu}
         data-lenis-prevent
-        className={`fixed inset-0 z-[95] overflow-y-auto bg-ground pb-28 pt-[88px] transition-[clip-path,visibility] duration-500 ease-tile lg:hidden ${
+        className={`fixed inset-0 z-[95] overflow-y-auto bg-ground pb-28 pt-[88px] transition-[clip-path,visibility] duration-500 ease-suit lg:hidden ${
           menu ? 'visible [clip-path:inset(0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'
         }`}
       >
@@ -149,7 +172,7 @@ const Nav = () => {
               key={l.label}
               to={l.to ?? `/#${l.id}`}
               onClick={leave}
-              className="border-b border-line py-3.5 font-display text-[clamp(1.7rem,8vw,2.4rem)] font-bold leading-tight tracking-tight"
+              className="border-b border-line py-3.5 font-display text-[clamp(1.9rem,9vw,2.7rem)] font-medium italic leading-tight tracking-[-0.03em]"
             >
               {l.label}
             </TLink>

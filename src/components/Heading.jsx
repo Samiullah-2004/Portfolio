@@ -1,4 +1,4 @@
-import { useOpen } from '../lib/intro'
+import { useOpen } from '../lib/open'
 import { useInView } from '../hooks/useInView'
 
 /** A heading whose words rise into place, once, when it is first seen. */

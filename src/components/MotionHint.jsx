@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { dismissMotionOffer, setReducedMotion, shouldOfferReducedMotion, useReducedMotion } from '../lib/motion'
-import { useOpen } from '../lib/intro'
+import { useOpen } from '../lib/open'
 
 /**
  * Shown once, only to visitors whose device asks for reduced motion: the site animates by
@@ -39,7 +39,7 @@ export const MotionHint = () => {
       role="status"
       aria-hidden={!visible}
       inert={!visible}
-      className={`cut fixed bottom-4 left-4 z-[80] flex w-max max-w-[calc(100vw-7rem)] items-center gap-2 border border-line bg-sheet py-2 pl-4 pr-2 text-[15px] text-soft shadow-[0_14px_40px_rgb(15_26_79/0.18)] transition-all duration-500 ease-tile ${
+      className={`cut fixed bottom-4 left-4 z-[80] flex w-max max-w-[calc(100vw-7rem)] items-center gap-2 border border-line bg-sheet py-2 pl-4 pr-2 text-[15px] text-soft shadow-[0_14px_40px_rgb(0_0_0/0.3)] transition-all duration-500 ease-suit ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >
@@ -50,7 +50,7 @@ export const MotionHint = () => {
           setReducedMotion(true)
           setState('hidden')
         }}
-        className="cut min-h-10 bg-[#0f42cf] px-3.5 font-semibold text-white transition-colors hover:bg-saffron hover:text-[#0f1a4f]"
+        className="cut min-h-10 bg-ink px-3.5 font-semibold text-ground transition-colors hover:bg-glow"
       >
         Reduce motion
       </button>

@@ -82,6 +82,7 @@ export function LenisProvider({ children }) {
       syncTouch: false, // keep native momentum on touch devices
       autoRaf: false, // driven by onFrame below
       overscroll: false,
+      respectReducedMotion: false, // the site's own switch decides (lib/motion): then there is no Lenis at all
     })
 
     globalLenis = lenis

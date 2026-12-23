@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
 const KEY = 'sa-theme'
 const root = document.documentElement
 const listeners = new Set()
-const BAR = { day: '#edf1f8', night: '#0a1033' }
+const BAR = { day: '#e6e9ec', night: '#08090b' }
 
 export const getTheme = () => (root.dataset.theme === 'day' ? 'day' : 'night')
 

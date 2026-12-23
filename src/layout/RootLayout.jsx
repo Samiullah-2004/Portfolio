@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import CommandPalette from '../components/CommandPalette'
+import Cursor from '../components/Cursor'
 import { MotionHint } from '../components/MotionHint'
 import Nav from '../components/Nav'
 import { TransitionContext } from '../components/TransitionLink'
-import WhatsAppStar from '../components/WhatsApp'
+import ScrollRail from '../components/ScrollRail'
+import Shutter from '../components/Shutter'
+import WhatsAppButton from '../components/WhatsApp'
 import { getExperience } from '../data/experience'
 import { getProject } from '../data/projects'
 import { site } from '../data/site'
 import { scrollToTarget } from '../hooks/useLenis.jsx'
-import { setOpen } from '../lib/intro'
+import { useKeepPlace } from '../lib/keepPlace'
+import { setOpen } from '../lib/open'
 import { isReducedMotion } from '../lib/motion'
-import { coverPage, uncoverPage, wallOn } from '../lib/wall'
 import Contact from '../sections/Contact'
 
 const RootLayout = () => {
   const location = useLocation()
   const navType = useNavigationType()
   const navigate = useNavigate()
+  useKeepPlace()
 
   const busy = useRef(false)
   const covered = useRef(false)
@@ -25,7 +29,7 @@ const RootLayout = () => {
   const currentKey = useRef(location.key)
   const firstLoad = useRef(true)
   const failsafe = useRef(0)
-  const [veil, setVeil] = useState(false)
+  const [shut, setShut] = useState(false)
 
   // ── Remember the scroll position of every history entry ──────────────────
   useEffect(() => {
@@ -44,17 +48,16 @@ const RootLayout = () => {
     }
   }, [])
 
-  // ── Page change: tiles cover the window → navigate → tiles fly to the new page ──────────
+  // ── Page change: the shutter closes → navigate → it opens on the new page ──────────
   const reveal = useCallback(() => {
     window.clearTimeout(failsafe.current)
     covered.current = false // lifting now; a second call must not start another lift
     busy.current = false
-    // two frames, so the new page is laid out and its slots are where they will be
+    // two frames, so the new page is laid out and drawn before it is seen
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        uncoverPage()
-        setVeil(false)
-        window.setTimeout(() => setOpen(true), 180)
+        setShut(false)
+        window.setTimeout(() => setOpen(true), 160)
       })
     )
   }, [])
@@ -67,11 +70,8 @@ const RootLayout = () => {
         return
       }
       busy.current = true
-      if (wallOn()) await coverPage()
-      else {
-        setVeil(true)
-        await new Promise((r) => setTimeout(r, 470))
-      }
+      setShut(true)
+      await new Promise((r) => setTimeout(r, 620))
       covered.current = true
       setOpen(false)
       after()
@@ -116,6 +116,10 @@ const RootLayout = () => {
     const id = decodeURIComponent(location.hash.slice(1))
     const saved = navType === 'POP' ? positions.current.get(location.key) : undefined
     const settle = covered.current || firstLoad.current
+    // the link that was pressed went away with its page: go on from the top of the new one
+    if (!firstLoad.current && (!document.activeElement || document.activeElement === document.body)) {
+      document.getElementById('main')?.focus({ preventScroll: true })
+    }
     firstLoad.current = false
 
     const apply = () => {
@@ -179,7 +183,7 @@ const RootLayout = () => {
     <TransitionContext.Provider value={ctx}>
       <a
         href="#main"
-        className="cut sr-only bg-[#0f42cf] font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:px-5 focus:py-3"
+        className="cut sr-only bg-ink font-semibold text-ground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:px-5 focus:py-3"
       >
         Skip to content
       </a>
@@ -190,10 +194,12 @@ const RootLayout = () => {
         </main>
         <Contact />
       </div>
-      <WhatsAppStar />
+      <WhatsAppButton />
       <MotionHint />
       <CommandPalette />
-      <div aria-hidden="true" data-on={veil} className="veil tile-pattern" />
+      <ScrollRail />
+      <Shutter shut={shut} />
+      <Cursor />
     </TransitionContext.Provider>
   )
 }

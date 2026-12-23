@@ -1,0 +1,74 @@
+/* The site's own cursor and scroll rail. Only with a real mouse; not in a high-contrast mode, where the
+   visitor's own pointer matters more. The arrowheads are drawn here, in the code of the image. */
+@media (hover: hover) and (pointer: fine) {
+  /* only while the rail is there to take its place */
+  html:has(.rail) { scrollbar-width: none; }
+  html:has(.rail)::-webkit-scrollbar { display: none; }
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html {
+    --arrow: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%23ffffff%22 stroke=%22%23ffffff%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%233c4751%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%2312181e%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%235a6671%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%236fcdea%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+    --arrow-lit: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%23ffffff%22 stroke=%22%23ffffff%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%233c4751%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%2312181e%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%235a6671%22/%3E%3Cpath d=%22M9.2 9.2 18.6 13.2 14.6 14.6 13.2 18.6Z%22 fill=%22%235fe0ff%22 stroke=%22%235fe0ff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%235fe0ff%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+    --arrow-down: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg transform=%22translate(3 3) scale(.9) translate(-3 -3)%22%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%23ffffff%22 stroke=%22%23ffffff%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%233c4751%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%2312181e%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%235a6671%22/%3E%3Cpath d=%22M9.2 9.2 18.6 13.2 14.6 14.6 13.2 18.6Z%22 fill=%22%235fe0ff%22 stroke=%22%235fe0ff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%235fe0ff%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+    cursor: var(--arrow), default;
+  }
+  html[data-theme='night'] {
+    --arrow: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%2307090b%22 stroke=%22%2307090b%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%23f3f6f8%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%238b969f%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%231b5a6e%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+    --arrow-lit: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%2307090b%22 stroke=%22%2307090b%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%23f3f6f8%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%238b969f%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M9.2 9.2 18.6 13.2 14.6 14.6 13.2 18.6Z%22 fill=%22%2319c4f5%22 stroke=%22%2319c4f5%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%2319c4f5%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+    --arrow-down: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke-linejoin=%22bevel%22%3E%3Cg transform=%22translate(3 3) scale(.9) translate(-3 -3)%22%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2 13.6 27.5Z%22 fill=%22%2307090b%22 stroke=%22%2307090b%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M3 3 27.5 13.6 17.2 17.2Z%22 fill=%22%23f3f6f8%22/%3E%3Cpath d=%22M3 3 17.2 17.2 13.6 27.5Z%22 fill=%22%238b969f%22/%3E%3Cpath d=%22M3 3 27.5 13.6 21 14.1Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M9.2 9.2 18.6 13.2 14.6 14.6 13.2 18.6Z%22 fill=%22%2319c4f5%22 stroke=%22%2319c4f5%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M10.2 10.2 17.6 13.4 14.4 14.4 13.4 17.6Z%22 fill=%22%2319c4f5%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 3 3;
+  }
+  a, button, summary, label, [role='option'] { cursor: var(--arrow-lit), pointer !important; }
+  :is(a, button, summary, label, [role='option']):active { cursor: var(--arrow-down), pointer !important; }
+  input, textarea { cursor: text; }
+  .rail { cursor: var(--arrow-lit), ns-resize; }
+  html[data-grip], html[data-grip] * { cursor: var(--arrow-down), ns-resize !important; }
+}
+
+.pointer-ui { position: fixed; inset: 0; z-index: 250; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: clip; pointer-events: none; contain: strict; }
+.pointer-frame { position: absolute; inset: 0; }
+.pointer-ui svg {
+  position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -1.5px 0 0 -1.5px;
+  overflow: visible; transform-origin: 1.5px 1.5px; will-change: transform;
+  fill: none; stroke: var(--ink); stroke-width: 1.7; transition: stroke 0.2s;
+}
+.pointer-ui svg path + path { stroke: var(--glow); stroke-width: 1.4; opacity: 0; transition: opacity 0.2s 0.08s; }
+[data-lock] svg { stroke: var(--glow); }
+/* round the lens they lie on the tiles of the portrait: brighter, and edged in the ground's colour */
+[data-ring] svg { stroke: var(--glow); stroke-width: 2.4; filter: drop-shadow(0 0 1.5px var(--ground)) drop-shadow(0 0 2px var(--ground)); }
+[data-lock] svg path + path { opacity: 0.75; }
+[data-tail] {
+  position: absolute; left: -110px; top: -1px; width: 110px; height: 2px; transform-origin: 100% 50%; opacity: 0; will-change: transform;
+  background: linear-gradient(90deg, transparent, var(--glow)); clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+[data-wave] {
+  position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; opacity: 0;
+  border: 1.5px solid var(--glow); border-radius: 50%;
+}
+@supports (corner-shape: bevel) { [data-wave] { border-radius: 20px; corner-shape: bevel; } }
+
+.rail {
+  position: fixed; right: 0; top: 50%; z-index: 85; width: 34px; height: min(58svh, 480px); margin-top: calc(min(58svh, 480px) / -2);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  opacity: 0; visibility: hidden; transform: translateX(16px); transition: opacity 0.5s, transform 0.7s var(--ease-suit), visibility 0s 0.5s;
+}
+.rail[data-shown] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.rail canvas { position: absolute; right: 0; top: 0; width: 96px; height: 100%; pointer-events: none; }
+.rail [data-names] { position: absolute; right: 100%; top: 0; bottom: 0; width: 120px; pointer-events: none; visibility: hidden; transition: visibility 0s 0.25s; }
+.rail [data-names] button {
+  position: absolute; right: 10px; padding: 4px 13px; background: color-mix(in srgb, var(--ground) 86%, var(--ink)); color: var(--ink); font-size: 0.95rem; font-weight: 500; line-height: 1.2; white-space: nowrap;
+  opacity: 0; transform: translate(14px, -50%); transition: opacity 0.2s, transform 0.35s var(--ease-suit), background 0.15s, color 0.15s;
+}
+.rail[data-open] [data-names] { visibility: visible; transition-delay: 0s; }
+.rail[data-open] [data-names] button { pointer-events: auto; opacity: 1; transform: translate(0, -50%); transition-delay: calc(var(--i) * 22ms); }
+/* reaches over to the rail, so the way from the scale to a name is not lost */
+.rail [data-names] button::before { content: ''; position: absolute; inset: -3px -10px -3px 0; }
+.rail [data-names] button[data-here] { background: var(--ink); color: var(--ground); }
+.rail [data-names] button:hover { background: var(--glow); color: var(--ground); }
+.rail [data-now] {
+  position: absolute; right: 44px; top: 0; padding: 5px 13px; background: var(--ink); color: var(--ground); font-size: 0.95rem; font-weight: 600; line-height: 1.25; white-space: nowrap;
+  pointer-events: none; opacity: 0; transition: opacity 0.22s;
+}
+.rail [data-now][data-on] { opacity: 1; }
+/* a low window: between the menu bar and the WhatsApp button */
+@media (max-height: 440px) { .rail { top: 76px; height: calc(100svh - 172px); margin-top: 0; } }
+@media print { .rail, .pointer-ui { display: none; } }

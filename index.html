@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Samiullah Akram, Full-Stack Developer in Lahore, Pakistan</title>
+    <title>Samiullah, Full-Stack Developer in Lahore, Pakistan</title>
     <meta
       name="description"
-      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
+      content="Samiullah turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
     <meta name="author" content="Samiullah Akram" />
-    <meta name="theme-color" content="#0a1033" />
+    <meta name="theme-color" content="#08090b" />
     <meta name="color-scheme" content="dark light" />
     <link rel="canonical" href="https://samiullah-portfolio-orpin.vercel.app/" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
@@ -20,57 +20,66 @@
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="Samiullah Akram" />
-    <meta property="og:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
+    <meta property="og:site_name" content="Samiullah" />
+    <meta property="og:title" content="Samiullah, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       property="og:description"
-      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
+      content="Samiullah turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
     <meta property="og:url" content="https://samiullah-portfolio-orpin.vercel.app/" />
     <meta property="og:image" content="https://samiullah-portfolio-orpin.vercel.app/share/home.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Samiullah Akram, full-stack developer, beside a wall of blue and gold star tiles" />
+    <meta property="og:image:alt" content="Samiullah, full-stack developer: a portrait made of tiny screens, with a signature behind it" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Samiullah Akram, Full-Stack Developer in Lahore, Pakistan" />
+    <meta name="twitter:title" content="Samiullah, Full-Stack Developer in Lahore, Pakistan" />
     <meta
       name="twitter:description"
-      content="Samiullah Akram turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
+      content="Samiullah turns ideas into live web products: AI features, real-time apps and payments. Full-stack developer in Lahore, Pakistan, open to freelance work."
     />
     <meta name="twitter:image" content="https://samiullah-portfolio-orpin.vercel.app/share/home.jpg" />
-    <link rel="preload" href="/fonts/kufam.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Opening screen: drawn by src/boot/drawing.js, lifted by src/lib/intro.js -->
+    <!-- Opening screen: drawn by src/boot/blueprint.js, lifted by src/lib/intro.js -->
     <script>
       try {
         if (localStorage.getItem('sa-theme') === 'day') {
           document.documentElement.dataset.theme = 'day'
-          document.querySelector('meta[name="theme-color"]').content = '#edf1f8'
+          document.querySelector('meta[name="theme-color"]').content = '#e6e9ec'
         }
       } catch (e) {}
     </script>
     <style>
+      /* the name's own copy of the face, so it never shows in a stand-in first */
+      @font-face {
+        font-family: 'Boot';
+        src: url('/fonts/playfair-italic.woff2') format('woff2');
+        font-weight: 400 700;
+        font-style: italic;
+        font-display: block;
+      }
       html {
-        background: #0a1033;
+        background: #08090b;
       }
       html[data-theme='day'] {
-        background: #edf1f8;
+        background: #e6e9ec;
       }
       #boot {
         position: fixed;
         inset: 0;
-        z-index: 299;
-        background: #0a1033;
-        color: #eef2fd;
+        z-index: 301;
+        overflow: hidden;
+        background: #08090b;
+        color: #eceff1;
         /* if JavaScript never starts, don't hide the page forever */
-        animation: boot-fade 0.5s ease 14s forwards;
+        animation: boot-fade 0.5s ease 13s forwards;
       }
       html[data-theme='day'] #boot {
-        background: #edf1f8;
-        color: #0f1a4f;
+        background: #e6e9ec;
+        color: #12181e;
       }
-      /* exactly the size of the 3D canvas, so its tiles land on the drawing */
+      /* exactly the size of the 3D canvas, so the machine stands on the drawing */
       #boot canvas {
         position: absolute;
         inset: 0;
@@ -78,39 +87,71 @@
         height: 100vh;
         height: 100lvh;
       }
-      /* the point of the compass, there from the very first paint */
+      /* the spark the drawing starts from, there from the very first paint */
       #boot::before {
         content: '';
         position: absolute;
-        left: calc(50% - 4.5px);
-        top: calc(50vh - 4.5px);
-        top: calc(50lvh - 4.5px);
-        width: 9px;
-        height: 9px;
+        left: calc(50% - 3px);
+        top: calc(46.5vh - 3px);
+        top: calc(46.5lvh - 3px);
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        background: #ffbe12;
+        background: #bff0ff;
+        box-shadow: 0 0 24px 6px rgb(110 214 255 / 0.5);
+        animation: boot-fade 0.4s ease 0.5s forwards;
+      }
+      html[data-theme='day'] #boot::before {
+        background: #0b6c86;
+        box-shadow: 0 0 24px 6px rgb(11 108 134 / 0.3);
       }
       #boot p {
         position: absolute;
         inset-inline: 0;
-        top: calc(50vh + min(34vw, 27vh) * 1.34);
-        top: calc(50lvh + min(34vw, 27lvh) * 1.34);
+        top: calc(46.5vh + min(40vw, 31.5vh) * 1.2);
+        /* never below what a phone shows while its browser bars are there */
+        top: min(calc(46.5lvh + min(40vw, 31.5lvh) * 1.2), calc(100svh - 1.25em));
         margin: 0;
         text-align: center;
-        font: 700 clamp(1.05rem, 2.7vmin, 1.6rem) / 1 'Kufam', 'Trebuchet MS', system-ui, sans-serif;
-        letter-spacing: -0.01em;
-        animation: boot-name 0.6s ease 0.35s both;
+        font: italic 500 min(9.5vh, 17vw) / 1.15 'Boot', Georgia, serif;
+        letter-spacing: -0.03em;
+        animation: boot-name 0.45s ease 0.1s backwards;
+        transition: opacity 0.3s;
       }
-      #boot.boot-bare {
+      /* the 3D canvas has taken over behind it (index.css lifts #stage while the opening runs) */
+      /* `html` in front: this has to beat the day ground above */
+      html #boot.boot-3d,
+      html #boot.boot-bare {
         background: none;
         pointer-events: none;
       }
-      #boot.boot-bare::before,
-      #boot.boot-bare p {
+      #boot.boot-3d canvas,
+      #boot.boot-3d::before,
+      #boot.boot-bare::before {
         display: none;
       }
+      #boot.boot-quiet p {
+        opacity: 0;
+      }
+      /* the light the camera flies into: a flat wash and a ball that shrinks back into its source */
+      #boot i {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: #f1fcff;
+      }
+      #boot i + i {
+        inset: auto;
+        left: 50%;
+        top: 46.5vh;
+        top: 46.5lvh;
+        width: 240vmax;
+        height: 240vmax;
+        margin: -120vmax;
+        background: radial-gradient(closest-side, #fff 0 16%, rgb(190 240 255 / 0.85) 30%, rgb(110 214 255 / 0.32) 55%, rgb(110 214 255 / 0) 100%);
+      }
       #boot.boot-fade {
-        animation: boot-fade 0.3s ease forwards !important;
+        animation: boot-fade 0.35s ease forwards !important;
       }
       @keyframes boot-name {
         from {
@@ -127,17 +168,57 @@
   </head>
   <body>
     <div id="boot" aria-hidden="true">
-      <p>Samiullah Akram</p>
       <canvas></canvas>
+      <p>Samiullah</p>
+      <i></i><i></i>
     </div>
     <!-- boot-drawing -->
-    <div id="root"></div>
+    <!-- without JavaScript: the plain text of the page (scripts/seo-pages.js), readable at once -->
     <noscript>
-      <p style="color: #eef2fd; font: 16px/1.6 system-ui, sans-serif; padding: 2rem; position: relative; z-index: 300">
-        Samiullah Akram, full-stack developer. This portfolio needs JavaScript. Contact:
-        <a href="mailto:samiullah.akram.3009@gmail.com" style="color: #7fb0ff">samiullah.akram.3009@gmail.com</a>
+      <style>
+        #boot {
+          display: none;
+        }
+        .no-js,
+        #root {
+          max-width: 60rem;
+          padding: 1.5rem;
+        }
+        .no-js {
+          border-bottom: 1px solid var(--line);
+        }
+        .no-js a,
+        #root a {
+          color: var(--glow);
+          text-decoration: underline;
+          text-underline-offset: 0.2em;
+        }
+        #root nav a {
+          margin-right: 1rem;
+        }
+        #root h1 {
+          margin-top: 1.5rem;
+          font-size: 3rem;
+        }
+        #root h2 {
+          margin: 2.5rem 0 0.5rem;
+          font-size: 1.9rem;
+        }
+        #root h3 {
+          margin: 1.2rem 0 0.2rem;
+          font-size: 1.3rem;
+        }
+        #root li,
+        #root p {
+          margin-bottom: 0.5rem;
+        }
+      </style>
+      <p class="no-js">
+        JavaScript is switched off, so this is the plain text version of my portfolio. Write to me at
+        <a href="mailto:samiullah.akram.3009@gmail.com">samiullah.akram.3009@gmail.com</a>
       </p>
     </noscript>
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

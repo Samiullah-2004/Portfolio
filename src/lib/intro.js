@@ -1,152 +1,183 @@
 // The opening, played on every visit and every refresh:
-//   1. src/boot/drawing.js, written into index.html, draws a star with compass and ruler, pours it
-//      full of gold and pulls back until it is one star in a drawn pattern the size of the window.
-//   2. The 3D tiles rise into that drawing, clay first, then glazed.
-//   3. They fly off into the page, and the gold star flies to the menu bar, where it is the logo.
-// Without 3D the drawing glazes itself and a star-shaped door opens onto the page.
-// It runs once per page load, outside React, so Strict Mode's double mounting can't disturb it.
+//   1. src/boot/blueprint.js, written into index.html, draws the reactor as a blueprint while the
+//      site loads.
+//   2. src/stage/opening.js takes the same lines into 3D: the parts fly in, the machine powers up,
+//      its triangle opens and the camera dives into the light.
+//   3. At the height of the light the page takes over; the light falls away and the portrait's
+//      particles stream out of it.
+// Without 3D the drawing fills with metal and light and opens by itself. Whatever goes wrong, the
+// page is free after twelve seconds at most (a few more if the site itself was slow to arrive). It runs once per page load, outside React, so Strict Mode's
+// double mounting can't disturb it.
 
-import { useSyncExternalStore } from 'react'
 import { lockScroll } from '../hooks/useLenis.jsx'
 import { isReducedMotion } from './motion'
-import { buildWall, tilePitch, uncoverPage, wallLoaded, wallOn, wallReady } from './wall'
+import { isOpen, setOpen } from './open'
+import { getWorld, stageOn, stageReady, tell } from './stage'
 
+const LONGEST = 12000
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const frames = (n) => new Promise((r) => (function next() { n-- > 0 ? requestAnimationFrame(next) : r() })())
 /** Opened in a background tab: wait until somebody is looking. */
 const seen = () => document.hidden && new Promise((r) => document.addEventListener('visibilitychange', r, { once: true }))
 
-const listeners = new Set()
-let open = false
-
-/** True once content may show itself (the screen in front of it is lifting). */
-export const isOpen = () => open
-const setOpen = (next) => {
-  open = next
-  document.documentElement.dataset.open = String(next)
-  listeners.forEach((l) => l())
-}
-const subscribe = (cb) => {
-  listeners.add(cb)
-  return () => listeners.delete(cb)
-}
-export const useOpen = () => useSyncExternalStore(subscribe, isOpen)
-
-/** Puts a copy of the logo exactly over the drawn gold star. Returns the flight that takes it home. */
-const liftStar = (size) => {
-  const logo = document.querySelector('header [data-mark]')
-  if (!logo || !size) return null
-  const star = logo.cloneNode(true)
-  star.removeAttribute('data-mark')
-  star.setAttribute('class', 'boot-star')
-  star.setAttribute('width', size)
-  star.setAttribute('height', size)
-  const wall = document.getElementById('wall')
-  const x = wall.clientWidth / 2 - size
-  const y = wall.clientHeight / 2 - size
-  const at = (dx, dy, scale, turn) => `translate(${dx}px, ${dy}px) translate(${size / 2}px, ${size / 2}px) rotate(${turn}deg) scale(${scale}) translate(${-size / 2}px, ${-size / 2}px)`
-  star.style.transform = at(x, y, 1, 0)
-  document.body.append(star)
-  const root = document.documentElement
-  root.dataset.star = 'away'
-  return {
-    async home(duration = 950) {
-      const to = logo.getBoundingClientRect()
-      const scale = to.width / size
-      const end = at(to.left + (to.width - size) / 2, to.top + (to.height - size) / 2, scale, 360)
-      const lift = at(x, y, 1.5, 40)
-      await star.animate([{ transform: at(x, y, 1, 0), easing: 'ease-out' }, { transform: lift, offset: 0.22, easing: 'cubic-bezier(0.6, 0, 0.15, 1)' }, { transform: end }], { duration, fill: 'forwards' }).finished
-    },
-    drop() {
-      star.remove()
-      delete root.dataset.star
-    },
-  }
-}
-
 let started = false
 export async function playIntro() {
   if (started) return
   started = true
+  const root = document.documentElement
   const boot = document.getElementById('boot')
   const drawing = window.__boot
   const say = (m) => drawing?.say(m)
   const heard = (name, ms) => drawing?.when(name, ms)
   const calm = isReducedMotion()
+  // the site took so long to arrive that index.html has already lifted the screen: leave the reader alone
+  const late = boot && getComputedStyle(boot).visibility === 'hidden'
+  // a slow start is waiting too, so part of it counts towards the limit; enough is left for the film
+  let used = document.hidden ? 0 : Math.min(4000, Math.max(0, performance.now() - 1500))
+  const head = used
   if (boot) boot.style.animation = 'none' // from here on this file decides when it lifts
-  setOpen(false)
+  if (late) {
+    drawing?.end()
+    boot.remove()
+    setOpen(true)
+    getWorld()?.page()
+    return
+  }
+  setOpen(false, true)
   lockScroll(true)
 
   // a click, a key or a scroll: everything still to come runs faster
-  let hurried = false
-  let skip
-  const skipped = new Promise((r) => (skip = r))
+  let film = null
+  let hurried = !!drawing?.hurried
   const hurry = () => {
     hurried = true
     say({ hurry: true })
-    skip()
+    film?.hurry()
   }
-  const events = ['pointerdown', 'keydown', 'wheel']
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchmove']
   events.forEach((e) => window.addEventListener(e, hurry, { once: true, passive: true }))
-  const pause = (ms) => (hurried ? wait(ms * 0.35) : Promise.race([wait(ms), skipped]))
 
-  let star = null
-  try {
+  // the page behind the light
+  let world = null
+  let released = false
+  let watch = 0
+  let away = 0 // ms spent in another tab
+  const release = () => {
+    if (released) return
+    released = true
+    delete root.dataset.front // the canvas goes behind the page
+    film = null
+    setOpen(true) // first, so a world that is still being built knows it is too late for a film
+    const newer = getWorld()
+    world?.page()
+    if (newer !== world) newer?.page()
+    lockScroll(false)
+  }
+
+  const play = async () => {
     say({ load: 0.55 })
-    // the drawing can go on as soon as the size of a tile is known; the 3D scene is built meanwhile
-    wallLoaded.then((pitch) => pitch && say({ load: 1, pitch }))
     await seen()
-    const fonts = Promise.race([document.fonts?.ready, wait(1500)])
-    let [has3d] = await Promise.all([Promise.race([wallReady, wait(6000).then(() => false)]), fonts])
+    const begun = performance.now()
+    const fonts = Promise.race([document.fonts?.ready, wait(1500)]).then(() => say({ load: 0.7 }))
+    const [has3d] = await Promise.all([Promise.race([stageReady, wait(8000 - head).then(() => false)]), fonts])
+    world = has3d ? getWorld() : null
 
+    say({ load: 0.95 })
     if (calm) {
-      uncoverPage({ duration: 0.01, spread: 0 })
-      boot?.classList.add('boot-fade')
-      setOpen(true)
-      lockScroll(false)
       await wait(350)
+      release()
+      boot?.classList.add('boot-fade')
+      await wait(380)
       return
     }
 
-    if (has3d) {
-      await frames(3) // the first draw finishes the shaders; let that happen behind the drawing
-      has3d = wallOn() // some graphics cards only give up now
+    if (world?.film) {
+      try {
+        film = world.film
+        await film.ready()
+        if (!stageOn()) film = null // some graphics cards only give up now
+      } catch (e) {
+        if (import.meta.env.DEV) console.error(e)
+        film = null
+        world.page()
+      }
     }
-    if (!has3d) {
-      say({ load: 1, paint: true })
-      await heard('painted', 6000)
-      boot?.classList.add('boot-bare')
-      uncoverPage({ duration: 0.01, spread: 0 })
+    if (released) return
+    say({ load: 1 })
+
+    if (!film) {
+      say({ paint: true })
+      await heard('painted', 5000)
+      boot?.classList.add('boot-bare', 'boot-quiet')
       say({ leave: true })
-      await wait(180)
-      setOpen(true)
-      lockScroll(false)
+      await wait(hurried ? 60 : 200)
+      release()
       await heard('gone', 1600)
       return
     }
 
-    await heard('laid', 4000)
-    const pace = hurried ? 0.5 : 1
-    const build = { duration: 0.66 * pace, spread: 0.52 * pace }
-    const landed = buildWall(build).then(() => pause((build.duration + build.spread) * 1000 + 60))
-    await heard('set', 800)
-    say({ rest: true })
-    star = liftStar(tilePitch())
-    await landed
-    drawing?.end()
-    uncoverPage()
-    await wait(260)
-    setOpen(true)
-    lockScroll(false)
-    await star?.home()
+    await heard('drawn', 3000)
+    if (released) return
+    if (hurried) film.hurry()
+    world.override(film.frame)
+    if (import.meta.env.DEV) window.__film = film
+    await frames(2) // the canvas holds the same picture as the drawing before it comes to the front
+    if (released) return // the visitor was in another tab, and the page has opened meanwhile
+    root.dataset.front = 'boot'
+    boot.classList.add('boot-3d')
+    say({ stop: true })
+    // whoever has already waited long sees the same film faster, and it always ends before the limit
+    const waited = performance.now() - away
+    const left = Math.max(1200, LONGEST - 1200 - head - (waited - begun))
+    const { open, light, peak } = film.play(Math.max(waited > 6500 ? 1.5 : 1.2, (film.length * 1000) / left))
+    const [wash, ball] = boot.querySelectorAll('i')
+    // a graphics card that gives up in the middle: straight to the page
+    const lost = new Promise((r) => {
+      watch = setInterval(() => !stageOn() && r(true), 250)
+    })
+    await Promise.race([open, lost])
+    boot.classList.add('boot-quiet')
+    if (await Promise.race([light, lost])) return
+    const up = { duration: hurried ? 70 : 200, fill: 'forwards', easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' }
+    const filled = wash.animate([{ opacity: 0 }, { opacity: 1 }], up)
+    await Promise.race([Promise.all([peak, filled.finished]), lost])
+
+    tell('hero', 'form', { from: 'burst' })
+    release()
+    ball.animate([{ opacity: 1 }], { duration: 0, fill: 'forwards' })
+    await Promise.race([frames(2), wait(600)]) // the page and its set are drawn once behind the light
+    const fall = hurried ? 380 : 760
+    wash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fall * 0.55, fill: 'forwards', easing: 'ease-out' })
+    const gone = ball.animate(
+      [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.85, transform: 'scale(0.34)', offset: 0.55 }, { opacity: 0, transform: 'scale(0.05)' }],
+      { duration: fall, fill: 'forwards', easing: 'cubic-bezier(0.25, 0.6, 0.35, 1)' }
+    ).finished
+    await Promise.race([gone, wait(2500)]) // the page is open: nothing may keep the light in front of it
+  }
+
+  // the limit only counts while somebody is looking
+  const limit = (async () => {
+    let last = performance.now()
+    while (used < LONGEST && !released) {
+      await wait(200)
+      const now = performance.now()
+      if (document.hidden) away += now - last
+      else used += now - last
+      last = now
+    }
+    if (released) await new Promise(() => {}) // the opening ends by itself
+  })()
+  try {
+    await Promise.race([play(), limit])
+  } catch (e) {
+    if (import.meta.env.DEV) console.error(e)
   } finally {
+    clearInterval(watch)
     events.forEach((e) => window.removeEventListener(e, hurry))
-    star?.drop()
+    release()
     if (drawing) drawing.end()
     else boot?.remove()
-    if (!open) setOpen(true)
+    if (!isOpen()) setOpen(true)
     lockScroll(false)
   }
 }
-
-export { setOpen }

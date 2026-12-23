@@ -1,8 +1,8 @@
 <div align="center">
 
-# Samiullah Akram, full-stack developer
+# Samiullah, full-stack developer
 
-**My portfolio, built as one wall of 3D ceramic tiles** inspired by the star-and-cross tilework of old Lahore.
+**My portfolio, run by a reactor.** It assembles itself, powers up, and guides you through my work.
 
 [**Open the site**](https://samiullah-portfolio-orpin.vercel.app/)
 
@@ -14,19 +14,21 @@
 
 ## How it works
 
-Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each section reserves a slot, and the same tiles fly there and take a new shape:
+One 3D world sits behind the page. Each section has its own set, and scrolling flies the camera from one to the next with the reactor leading the way.
 
-| Section | What the tiles become |
+| Section | What you see |
 | --- | --- |
-| Opening | A star drawn with compass and ruler and filled with gold. The view pulls back to a drawn pattern, clay tiles rise into it, take their glaze and fly off into the page, and the gold star becomes the logo. On every visit and refresh |
-| Home | A sheet that moves like cloth. Move over it to lift tiles, click to flip them |
-| Work | A frame whose tiles turn over to show each project's screenshots |
-| Stack | Five floating floors, one per part of the stack |
-| About | A globe you can turn, with one saffron tile marking Lahore |
-| Contact | A board that spells any word you type, ready to send on WhatsApp |
+| Opening | A blueprint draws itself, machined parts fly in and lock together, the panes light up, and the camera dives into the light. On every visit and refresh |
+| Home | My photo, built from thousands of tiny crops of my own project screenshots, with a signature written behind it. Move the pointer over it to see the photo itself |
+| Work | A hologram screen showing each project. Changing project breaks the picture into cubes of light |
+| Stack | My tools in orbit around the reactor. Pick one to see where I used it |
+| Experience | A dark hall of three bays that light up as you reach them |
+| About | A hologram Earth with Lahore marked, which turns into other shapes as you read |
+| Contact | Particles that write any word you type, ready to send on WhatsApp |
 
-- **An opening that starts at once:** it is written into the HTML and drawn in its own thread, so it keeps moving while the 3D scene is built. A click, a key or a scroll speeds it up.
-- **Real 3D:** three.js, in a file of its own. Plain images take over if a device can't draw 3D, and quality steps down by itself on slow graphics.
+- **An opening that starts at once:** the blueprint is written into the HTML, so it draws while the 3D loads. A click, a key or a scroll speeds it up.
+- **Its own cursor and scroll rail:** the arrowhead is a real browser cursor, so it never lags; four brackets follow it and lock on to whatever can be pressed. The scrollbar is a scale with a shield to drag and the section names beside it. Touch screens keep their own way.
+- **Real 3D:** three.js, in a file of its own. Plain images take over if a device can't draw 3D, and sharpness steps down by itself on slow graphics.
 - **Dark by default**, with a light theme one click away. The choice is remembered.
 - **Search everything** with Ctrl K or `/`.
 - **Accessible:** keyboard friendly, visible focus, skip link, and an animations on/off switch.
@@ -38,13 +40,13 @@ Around 1,100 glazed tiles (about 500 on phones) sit behind the page. Each sectio
 
 ```text
 src/
-├── boot/            # The opening drawing, written into index.html by scripts/inline-boot.js
+├── boot/            # The opening blueprint, written into index.html by scripts/inline-boot.js
 ├── data/            # All site content: edit text here without touching components
-├── three/           # The tile wall: engine, layouts, tile shapes, glaze, tile alphabet
-├── lib/             # Wall controller, opening, theme, motion, frame loop
+├── stage/           # The 3D world: engine, reactor, opening, and one act per section (see its README)
+├── lib/             # The page's side of the 3D world, opening, theme, motion, frame loop
 ├── sections/        # Hero, Work, Stack, Experience, About, Contact
 ├── pages/           # HomePage, AllProjects, DetailPage, NotFound
-├── components/      # Nav, WhatsApp button, search, WallSlot (reserves a place for the tiles)
+├── components/      # Nav, WhatsApp button, search, page shutter, hologram pane
 └── layout/          # Page changes and scroll restoration
 scripts/seo-pages.js # Writes the static HTML for every route at build time
 ```
@@ -70,7 +72,7 @@ npm run build      # production build in dist/
 npm run lint
 ```
 
-Add `?no3d` to the address to see the version without 3D. The site is deployed on Vercel.
+The site is deployed on Vercel.
 
 ---
 
@@ -103,11 +105,11 @@ Invoicing SaaS (Express + Prisma), AI resume tailoring (Next.js + Groq), an Expr
 
 ## 👤 Author
 
-**Samiullah Akram** — Full-Stack Developer · Lahore, Pakistan 🇵🇰
+**Samiullah** — Full-Stack Developer · Lahore, Pakistan 🇵🇰
 
 [![GitHub](https://img.shields.io/badge/GitHub-Samiullah--2004-181717?style=flat-square&logo=github)](https://github.com/Samiullah-2004)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-samiullah--akram-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/samiullah-akram-a28461404/)
-[![Upwork](https://img.shields.io/badge/Upwork-samiullah--akram-6FDA44?style=flat-square&logo=upwork)](https://www.upwork.com/freelancers/~01ffa5cf678d8eff63)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Samiullah-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/samiullah-akram-a28461404/)
+[![Upwork](https://img.shields.io/badge/Upwork-Samiullah-6FDA44?style=flat-square&logo=upwork)](https://www.upwork.com/freelancers/~01ffa5cf678d8eff63)
 [![Email](https://img.shields.io/badge/Email-samiullah.akram.3009@gmail.com-0f42cf?style=flat-square&logo=gmail)](mailto:samiullah.akram.3009@gmail.com)
 
 ---
@@ -118,6 +120,6 @@ Open source and free to use for personal and educational purposes. If you use it
 
 <div align="center">
 
-**Built in Lahore by Samiullah Akram, 2026**
+**Built in Lahore by Samiullah, 2026**
 
 </div>

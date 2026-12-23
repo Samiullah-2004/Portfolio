@@ -1,8 +1,8 @@
 // Personal details, links and navigation — edit here and every page updates.
 
 export const site = {
-  name: 'Samiullah Akram',
-  firstName: 'Samiullah',
+  name: 'Samiullah', // what the whole site shows
+  fullName: 'Samiullah Akram', // only in the hidden data for search engines (scripts/seo-pages.js)
   role: 'Full-Stack Developer',
   tagline: 'AI-SaaS & Real-Time Systems',
   location: 'Lahore, Pakistan',

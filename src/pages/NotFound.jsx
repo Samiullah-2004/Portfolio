@@ -1,15 +1,21 @@
+import { useEffect } from 'react'
 import Heading from '../components/Heading'
 import { TLink } from '../components/TransitionLink'
-import WallSlot from '../components/WallSlot'
 import { site } from '../data/site'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { tell, useAct } from '../lib/stage'
 
 const NotFound = () => {
   useDocumentTitle(`Page not found, ${site.name}`)
+  const act = useAct('backdrop')
+  useEffect(() => {
+    tell('backdrop', 'solo', true)
+    return () => tell('backdrop', 'solo', false)
+  }, [])
   return (
-    <section className="wrap flex min-h-svh flex-col justify-center gap-8 pt-[92px] lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
+    <section ref={act} className="wrap flex min-h-svh flex-col justify-center pt-[92px]">
       <div>
-        <Heading as="h1" className="text-[clamp(2.6rem,6vw,5rem)] font-extrabold">
+        <Heading as="h1" className="h-section max-w-[9em]">
           This page isn't here
         </Heading>
         <p className="mt-5 max-w-md text-[1.15rem] text-soft">The address may have changed, or it has a typo in it.</p>
@@ -22,7 +28,6 @@ const NotFound = () => {
           </TLink>
         </div>
       </div>
-      <WallSlot mode="word" text="404" label="Tiles spelling 404" className="aspect-[16/9] w-full" />
     </section>
   )
 }

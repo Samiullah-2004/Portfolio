@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import RootLayout from './layout/RootLayout'
 import { playIntro } from './lib/intro'
-import { startWall } from './lib/wall'
+import { startStage } from './lib/stage'
 import AllProjects from './pages/AllProjects'
 import DetailRoute from './pages/DetailRoute'
 import HomePage from './pages/HomePage'
@@ -27,16 +27,16 @@ const router = createBrowserRouter([
 ])
 
 const App = () => {
-  const canvas = useRef(null)
+  const stage = useRef(null)
   useEffect(() => {
     // both run once per page load, however often this mounts
-    startWall(canvas.current)
+    startStage(stage.current, () => import('./stage/index.js'))
     playIntro()
   }, [])
 
   return (
     <>
-      <canvas ref={canvas} id="wall" aria-hidden="true" />
+      <div ref={stage} id="stage" aria-hidden="true" />
       <RouterProvider router={router} />
     </>
   )

@@ -138,9 +138,9 @@ const CommandPalette = () => {
       aria-label="Search the site"
       onClose={() => setOpen(false)}
       onClick={(e) => e.target === dialog.current && setOpen(false)}
-      className="m-0 mx-auto mt-[max(4.5rem,11vh)] w-[min(640px,calc(100vw-1.5rem))] bg-transparent p-0 text-ink backdrop:bg-[#0a1033]/55 backdrop:backdrop-blur-[3px]"
+      className="m-0 mx-auto mt-[max(4.5rem,11vh)] w-[min(640px,calc(100vw-1.5rem))] bg-transparent p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-[3px]"
     >
-      <div className="cut overflow-hidden border border-line bg-sheet shadow-[0_30px_90px_rgb(10_16_51/0.4)]">
+      <div className="cut overflow-hidden border border-line bg-sheet shadow-[0_30px_90px_rgb(0_0_0/0.4)]">
         <div className="flex items-center gap-3 border-b border-line pl-5 pr-2">
           <Search className="h-5 w-5 shrink-0 text-soft" />
           <input
@@ -177,7 +177,7 @@ const CommandPalette = () => {
                   aria-selected={i === at}
                   onPointerMove={() => i !== at && setIndex(i)}
                   onClick={() => run(item)}
-                  className="cut flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 aria-selected:bg-[#0f42cf] aria-selected:text-white"
+                  className="cut flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2 aria-selected:bg-ink aria-selected:text-ground"
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span className="shrink-0 font-medium">{item.title}</span>

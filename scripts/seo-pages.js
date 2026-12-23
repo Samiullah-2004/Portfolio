@@ -37,10 +37,10 @@ export function buildRoutes(d) {
   const person = {
     '@type': 'Person',
     '@id': me,
-    name: site.name,
+    name: site.fullName,
     givenName: 'Samiullah',
     familyName: 'Akram',
-    alternateName: 'Samiullah',
+    alternateName: site.name,
     jobTitle: site.role,
     description: `${site.name} is a full-stack developer in Lahore, Pakistan who builds AI products, real-time apps and payment systems.`,
     url: `${url}/`,
@@ -52,7 +52,7 @@ export function buildRoutes(d) {
     knowsAbout: ['Full-stack web development', 'React', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Retrieval-augmented generation', 'WebRTC', 'Payment integration'],
     sameAs: socials.map((s) => s.href),
   }
-  const website = { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: site.name, alternateName: `${site.name} portfolio`, inLanguage: 'en', author: { '@id': me }, publisher: { '@id': me } }
+  const website = { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: site.name, alternateName: [site.fullName, `${site.fullName} portfolio`], inLanguage: 'en', author: { '@id': me }, publisher: { '@id': me } }
   const crumbs = (name, p) => ({
     '@type': 'BreadcrumbList',
     itemListElement: [

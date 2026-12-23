@@ -11,7 +11,7 @@ export const ThemeButton = ({ className = '' }) => {
       onClick={() => setTheme(night ? 'day' : 'night')}
       aria-label={night ? 'Switch to light' : 'Switch to dark'}
       title={night ? 'Switch to light' : 'Switch to dark'}
-      className={`grid h-11 w-11 place-items-center text-ink transition-colors hover:text-lapis ${className}`}
+      className={`grid h-11 w-11 place-items-center text-ink transition-colors hover:text-glow ${className}`}
     >
       <Icon className="h-5 w-5" />
     </button>
@@ -29,8 +29,8 @@ export const MotionToggle = ({ className = '' }) => {
       onClick={() => setReducedMotion(!reduced)}
       className={`inline-flex min-h-11 items-center gap-3 text-[15px] text-soft transition-colors hover:text-ink ${className}`}
     >
-      <span className={`relative h-6 w-11 rounded-full transition-colors duration-300 ${reduced ? 'bg-line' : 'bg-[#0f42cf]'}`}>
-        <span className={`star absolute top-[3px] h-[18px] w-[18px] transition-all duration-300 ${reduced ? 'left-[3px] bg-soft' : 'left-[23px] rotate-45 bg-saffron'}`} />
+      <span className={`relative h-6 w-11 rounded-full transition-colors duration-300 ${reduced ? 'bg-line' : 'bg-glow'}`}>
+        <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full transition-all duration-300 ${reduced ? 'left-[3px] bg-soft' : 'left-[23px] bg-ground'}`} />
       </span>
       Animations {reduced ? 'off' : 'on'}
     </button>
