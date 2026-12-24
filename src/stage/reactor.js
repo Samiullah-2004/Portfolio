@@ -13,9 +13,10 @@
 //   r.settle()                    drop the single parts once the opening is over
 
 import * as THREE from 'three'
-import { bakeSpill, Forge, join } from './forge.js'
+import { geometry } from './raw.js'
+import { cutReactor } from './reactorParts.js'
 import { createOpening } from './opening.js'
-import { FLIGHT, FLY, HIT, TRI, area, ccw, glass, offset, panes, parts as flat, rimPieces, rimProfile, screws, triangle } from './plan.js'
+import { FLIGHT, FLY, HIT, TRI, area, glass, screws } from './plan.js'
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const smooth = (a, b, x) => {
@@ -71,112 +72,20 @@ export function lightRoom(renderer, pm = new THREE.PMREMGenerator(renderer)) {
   return target.texture
 }
 
-/** Brushed metal: fine streaks. r = height slope, g = roughness. */
-function brushed(renderer) {
-  const n = 256
-  const rnd = dice(5)
-  const row = new Float32Array(n * n)
-  for (let y = 0; y < n; y++) {
-    const base = rnd()
-    const first = base * 0.35 + rnd() * 0.65
-    let v = first, left = 30 + rnd() * 100
-    for (let x = 0; x < n; x++) {
-      if (x === n - 30) {
-        v = first // the picture repeats: the last streak runs into the first
-        left = 99
-      } else if (left-- <= 0) {
-        v = base * 0.35 + rnd() * 0.65
-        left = 30 + rnd() * 160
-      }
-      row[y * n + x] = v
-    }
-  }
-  const rough = new Uint8Array(n * n * 4)
-  const normal = new Uint8Array(n * n * 4)
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const i = y * n + x
-      const h = row[i], up = row[((y + 1) % n) * n + x]
-      const g = Math.round(150 + (h - 0.5) * 84)
-      rough.set([g, g, g, 255], i * 4)
-      normal.set([128, Math.round(128 + (h - up) * 46), 250, 255], i * 4)
-    }
-  const make = (data) => {
-    const t = new THREE.DataTexture(data, n, n)
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.repeat.set(1.3, 5.5)
-    t.magFilter = THREE.LinearFilter
-    t.minFilter = THREE.LinearMipmapLinearFilter
-    t.generateMipmaps = true
-    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-    t.needsUpdate = true
-    return t
-  }
-  return { rough: make(rough), normal: make(normal) }
-}
-
-/** The panes as a soft picture: r = slightly soft, g = the bloom around them. */
-function softMask() {
-  const n = 192
-  const c = document.createElement('canvas')
-  c.width = c.height = n
-  const g = c.getContext('2d', { willReadFrequently: true })
-  const path = (p) => p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x * 0.4 + 0.5) * n, (0.5 - y * 0.4) * n))
-  g.fillRect(0, 0, n, n)
-  g.fillStyle = '#fff'
-  g.beginPath()
-  path(glass)
-  g.closePath()
-  g.fill()
-  g.fillStyle = '#000'
-  flat.forEach((p) => {
-    if (p.stage !== 3) return
-    g.beginPath()
-    path(p.poly)
-    g.closePath()
-    g.fill()
-  })
-  const src = g.getImageData(0, 0, n, n).data
-  const blur = (from, r, times) => {
-    let a = from
-    for (let k = 0; k < times * 2; k++) {
-      const b = new Float32Array(n * n)
-      const step = k % 2 ? n : 1, other = k % 2 ? 1 : n
-      for (let i = 0; i < n; i++) {
-        let sum = 0
-        for (let j = -r; j < n; j++) {
-          if (j + r < n) sum += a[i * other + (j + r) * step]
-          if (j - r - 1 >= 0) sum -= a[i * other + (j - r - 1) * step]
-          if (j >= 0) b[i * other + j * step] = sum / (2 * r + 1)
-        }
-      }
-      a = b
-    }
-    return a
-  }
-  const flatMask = Float32Array.from({ length: n * n }, (_, i) => src[i * 4] / 255)
-  const near = blur(flatMask, 2, 2)
-  const mid = blur(flatMask, 4, 2)
-  const wide = blur(flatMask, 11, 3)
-  const out = new Uint8Array(n * n * 4)
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const i = (n - 1 - y) * n + x // rows from the bottom up, as textures are read
-      out.set([near[i] * 255, (mid[i] * 0.45 + wide[i] * 0.55) * 255, 0, 255], (y * n + x) * 4)
-    }
-  const t = new THREE.DataTexture(out, n, n)
-  t.magFilter = t.minFilter = THREE.LinearFilter
+const texture = (data, n, set) => {
+  const t = Object.assign(new THREE.DataTexture(data, n, n), { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, ...set })
   t.needsUpdate = true
   return t
 }
 
 export function createReactor(core) {
+  const cut = core.baked?.reactor ?? cutReactor()
   const { renderer, holo } = core
   const group = new THREE.Group()
   const u = {
     uLight: { value: 1 },
     uPane: { value: new Float32Array(15).fill(1) },
-    uMask: { value: softMask() },
+    uMask: { value: texture(cut.mask.data, cut.mask.n) },
     uGlowC: { value: new THREE.Color() },
     uDeepC: { value: new THREE.Color() },
     uHot: { value: new THREE.Color() },
@@ -194,7 +103,13 @@ export function createReactor(core) {
   }
 
   // ── metal ────────────────────────────────────────────────────────────────
-  const tex = brushed(renderer)
+  const streaks = (data) => {
+    const t = texture(data, cut.brushed.n, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true })
+    t.repeat.set(1.3, 5.5)
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+    return t
+  }
+  const tex = { rough: streaks(cut.brushed.rough), normal: streaks(cut.brushed.normal) }
   const room = core.room ?? lightRoom(renderer, core.rooms)
   const metal = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, vertexColors: true, roughnessMap: tex.rough, normalMap: tex.normal, envMap: room, fog: false })
   metal.normalScale.set(0.16, 0.16)
@@ -279,70 +194,16 @@ export function createReactor(core) {
   }
 
   // ── the parts ────────────────────────────────────────────────────────────
-  const lamps = []
-  panes.forEach((p) => {
-    const poly = ccw(p.poly)
-    const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1])
-    const step = 0.095
-    for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step)
-      for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) {
-        let hit = false
-        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-          const [ax, ay] = poly[i], [bx, by] = poly[j]
-          if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit
-        }
-        if (hit) lamps.push([x, y, 0.00385 * (0.6 + 0.8 * Math.exp(-(x * x + y * y) * 3))])
-      }
-  })
-
-  const made = [] // { name, geo, mat, stage, opens, third }
-  const addMetal = (name, forge, o) => made.push({ name, geo: bakeSpill(forge.build(), lamps), mat: metal, ...o })
-  flat.forEach((p) => {
-    const f = new Forge().plate(p)
-    if (p.lean) f.lean(p.lean)
-    if (p.name === 'tray') {
-      // small lamps on the board, seen before the glass goes on
-      lamps.forEach(([x, y], i) => {
-        const free = [0, 1, 2].some((k) => { // outside the triangle
-          const w = Math.PI / 2 + (k * Math.PI * 2) / 3
-          return x * Math.cos(w) + (y - TRI.mid) * Math.sin(w) > TRI.top - TRI.mid + 0.03
-        })
-        if (i % 2 || !free) return
-        const r = 0.011
-        f.plate({ poly: [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], z0: -0.085, z1: -0.07, bevel: 0.003, tone: i % 3 ? 'silver' : 'brass' })
-      })
-    }
-    if (p.name === 'cover') for (let i = 0; i < 5; i++) f.plate({ poly: [[-0.3 + i * 0.05, 0.2 - i * 0.075], [0.3 - i * 0.05, 0.2 - i * 0.075], [0.285 - i * 0.05, 0.172 - i * 0.075], [-0.285 + i * 0.05, 0.172 - i * 0.075]], z0: -0.45, z1: -0.4, bevel: 0.004, bevelBack: 0.008, tone: 'gun' })
-    addMetal(p.name, f, { stage: p.stage, opens: !!p.opens, third: p.third, covers: !!p.covers, side: p.side ?? 0 })
-  })
-  rimPieces.forEach((p) => addMetal(p.name, new Forge().sweep(glass, rimProfile, p.from, p.count), { stage: 3.5, side: p.name.includes('left') ? -1 : p.name.includes('right') ? 1 : 0 }))
-  const paneGeo = (poly, id) => {
-    const g = new Forge().plate({ poly, z0: -0.05, z1: 0, bevel: 0.003, dome: 0.25 }).build()
-    const out = new THREE.BufferGeometry()
-    out.setAttribute('position', g.attributes.position)
-    out.setAttribute('normal', g.attributes.normal)
-    out.setAttribute('aPane', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id), 1))
-    return out
-  }
-  panes.forEach((p) => {
-    if (p.id) made.push({ name: p.name, geo: paneGeo(offset(p.poly, -0.002), p.id), mat: glassMat, stage: 2, side: p.side })
-    else
-      // the triangle is three petals that meet in the middle: top, left, right like the blades
-      [0, 2, 1].forEach((i, third) => made.push({ name: 'petal', geo: paneGeo([triangle[i], triangle[(i + 1) % 3], [0, TRI.mid]], 0), mat: glassMat, stage: 2, opens: true, third }))
-  })
-
   // ── one machine ──────────────────────────────────────────────────────────
-  const solid = made.filter((m) => !m.opens && !m.covers)
+  const made = cut.parts.map((m) => ({ ...m, geo: geometry(m.geo), mat: m.mat === 'metal' ? metal : glassMat }))
   const fused = new THREE.Group()
-  const one = (mat) => {
-    const list = solid.filter((m) => m.mat === mat).map((m) => m.geo)
-    const mesh = new THREE.Mesh(join(list), mat)
+  const one = (o, mat) => {
+    const mesh = new THREE.Mesh(geometry(o), mat)
     mesh.matrixAutoUpdate = false
     fused.add(mesh)
-    return mesh
   }
-  one(metal)
-  one(glassMat)
+  one(cut.metal, metal)
+  one(cut.glass, glassMat)
   group.add(fused)
 
   const rnd = dice(20)
@@ -354,7 +215,7 @@ export function createReactor(core) {
     mesh.frustumCulled = false
     mesh.visible = false
     group.add(mesh)
-    m.geo.computeBoundingBox()
+    m.geo.boundingBox = new THREE.Box3(new THREE.Vector3(...m.box[0]), new THREE.Vector3(...m.box[1]))
     m.geo.boundingBox.getCenter(c)
     const [from, to] = WINDOW[m.stage]
     const out = Math.atan2(c.y + (rnd() - 0.5) * 0.7, c.x || (rnd() - 0.5)) + (rnd() - 0.5) * 0.9
@@ -374,16 +235,9 @@ export function createReactor(core) {
   parts.forEach((p) => (p.land = p.start + FLIGHT * HIT))
 
   // screws spin in at the very end
-  const screwGeo = (() => {
-    const f = new Forge()
-    const ring = (r, n = 10, turnBy = 0) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2 + turnBy) * r, Math.sin((i / n) * Math.PI * 2 + turnBy) * r])
-    f.plate({ poly: ring(1), holes: [ring(0.5, 6)], z0: -2.5, z1: 0.5, bevel: 0.2, holeBevel: 0.05, tone: 'silver', dome: 0.8 })
-    f.plate({ poly: ring(0.54, 6), z0: -0.4, z1: 0.1, bevel: 0.03, tone: 'black' })
-    const g = f.build()
-    g.setAttribute('aSpill', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1))
-    return g
-  })()
-  const bolts = new THREE.InstancedMesh(screwGeo, metal, screws.length)
+  const screwGeo = geometry(cut.screw)
+  const screwMetal = metal.clone() // three.js prepares a material anew whenever one and many share it
+  const bolts = new THREE.InstancedMesh(screwGeo, screwMetal, screws.length)
   bolts.frustumCulled = false
   bolts.renderOrder = 1
   group.add(bolts)
@@ -496,7 +350,7 @@ export function createReactor(core) {
     group,
     parts,
     uniforms: u,
-    materials: { metal, glass: glassMat },
+    materials: { metal, many: screwMetal, glass: glassMat },
     update(f, { power = 1, assembly = 1, open = 0, panes: levels = null } = {}) {
       show(assembly, open, f.t)
       const breath = f.calm ? 1 : 1 + Math.sin(f.t * 1.3) * 0.035
@@ -509,8 +363,8 @@ export function createReactor(core) {
       }
       const share = sum / 15
       if (levels) u.uLight.value = level // the panes carry their own level, metal and air follow the average
-      bloomMat.uniforms.uPower.value = share * (strong.night ? 0.34 : 0.12)
-      airMat.opacity = Math.min(1, level * share * (strong.night ? 0.3 : 0.22))
+      bloomMat.uniforms.uPower.value = share * (strong.night ? 0.34 : 0.3)
+      airMat.opacity = Math.min(1, level * share * (strong.night ? 0.3 : 0.42))
       bloom.visible = air.visible = level * share > 0.01
       metalLevel.value = level * share
     },
@@ -519,8 +373,8 @@ export function createReactor(core) {
       u.uGlowC.value.setRGB(night ? 0.045 : 0.01, night ? 0.5 : 0.4, night ? 0.86 : 0.8)
       u.uDeepC.value.setRGB(0.004, night ? 0.16 : 0.12, night ? 0.42 : 0.38)
       u.uHot.value.setRGB(night ? 0.95 : 0.8, night ? 1.25 : 1.15, night ? 1.35 : 1.35)
-      airMat.color.set(night ? '#4fcdfb' : '#ffffff')
-      metal.envMapIntensity = night ? 1.5 : 2.7
+      airMat.color.set(night ? '#4fcdfb' : '#5fc8f2')
+      metal.envMapIntensity = screwMetal.envMapIntensity = night ? 1.5 : 2.7
       glassMat.envMapIntensity = night ? 1 : 1.2
     },
     opening: createOpening,
@@ -536,7 +390,7 @@ export function createReactor(core) {
     },
     dispose() {
       group.traverse((o) => o.geometry?.dispose())
-      ;[metal, glassMat, bloomMat, airMat, tex.rough, tex.normal, u.uMask.value].forEach((x) => x.dispose())
+      ;[metal, screwMetal, glassMat, bloomMat, airMat, tex.rough, tex.normal, u.uMask.value].forEach((x) => x.dispose())
     },
   }
   const metalLevel = { value: 1 }
@@ -545,6 +399,7 @@ export function createReactor(core) {
     shine(s)
     s.uniforms.uLight = metalLevel // the metal glows with the average of the panes
   }
+  screwMetal.onBeforeCompile = metal.onBeforeCompile
   reactor.theme(holo.night)
   reactor.update({ t: 0, calm: true }, {})
   // the two big shaders are the slowest thing of all: the graphics driver starts on them right away,

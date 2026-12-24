@@ -3,7 +3,7 @@
 // globe and become four rings (what I build), a graduate's cap, a merged branch and a seal.
 
 import * as THREE from 'three'
-import { cap, direction, globe, merge, rings, seal, sorted, sunNow } from '../aboutShapes.js'
+import { GAP as gap, cutGlobe, direction, sunNow } from '../aboutShapes.js'
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const smooth = (a, b, x) => {
@@ -32,11 +32,11 @@ const word = (text, size = 96) => {
 }
 
 export default function about(core) {
-  const { holo, camera, quality } = core
+  const { holo, camera } = core
   const group = new THREE.Group()
   const set = holo.set()
   const base = {
-    uTime: holo.u.uTime, uNight: holo.u.uNight, uGround: holo.u.uGround, uGlow: holo.u.uGlow, uDeep: holo.u.uDeep, uInk: holo.u.uInk,
+    uTime: holo.u.uTime, uNight: holo.u.uNight, uGround: holo.u.uGround, uGlow: holo.u.uGlow, uDeep: holo.u.uDeep, uInk: holo.u.uInk, uLight: holo.u.uLight, uBlack: holo.u.uBlack,
     uLevel: set.uLevel,
     uSun: { value: new THREE.Vector3(0, 0, 1) }, // in the world's frame
     uGlobe: { value: 1 }, // how much of the globe is there
@@ -49,8 +49,7 @@ export default function about(core) {
   }
 
   // ── the plates ─────────────────────────────────────────────────────────
-  const gap = quality === 'low' ? 0.027 : 0.0215
-  const home = globe(gap)
+  const { home, shapes } = core.baked?.globe ?? cutGlobe()
   const count = home.length / 4
   const plate = new THREE.InstancedBufferGeometry()
   const hex = new THREE.CircleGeometry(1, 6)
@@ -59,8 +58,7 @@ export default function about(core) {
   const put = (name, data, n) => plate.setAttribute(name, new THREE.InstancedBufferAttribute(data, n))
   put('aGlobe', home, 4)
   const parts = new Float32Array(count * 4)
-  ;[rings, cap, merge, seal].forEach((shape, s) => {
-    const o = sorted(shape(count))
+  shapes.forEach((o, s) => {
     put(`aP${s + 1}`, o.pos, 3)
     put(`aN${s + 1}`, o.nor, 3)
     for (let i = 0; i < count; i++) parts[i * 4 + s] = o.part[i]
@@ -82,7 +80,7 @@ export default function about(core) {
       uniforms: P,
       vertexShader: /* glsl */ `
         attribute vec4 aGlobe; attribute vec3 aP1, aN1, aP2, aN2, aP3, aN3, aP4, aN4; attribute vec4 aPart; attribute float aSeed;
-        uniform float uFrom, uTo, uMix, uSize, uTime, uNight; uniform mat3 uSpin, uTurn; uniform vec4 uLit; uniform vec3 uSun, uGlow, uDeep, uInk;
+        uniform float uFrom, uTo, uMix, uSize, uTime, uNight; uniform mat3 uSpin, uTurn; uniform vec4 uLit; uniform vec3 uSun, uGlow, uDeep, uInk, uLight; uniform float uGlobe;
         varying vec4 vC;
         // place, direction and brightness of this plate in one of the arrangements
         void form(float k, out vec3 p, out vec3 n, out float b, out float s) {
@@ -123,12 +121,14 @@ export default function about(core) {
           float to = dot(nv, normalize(-c.xyz));
           float front = smoothstep(-.12, .16, to);
           vec3 a = normalize(cross(abs(n.y) > .98 ? vec3(1., 0., 0.) : vec3(0., 1., 0.), n)), o = cross(n, a);
-          vec3 v = p + (a * position.x + o * position.y) * uSize * s;
+          // on the dark globe the land is light in both themes; the shapes in the bare air are ink by day
+          float shine = max(uNight, smoothstep(.3, .8, uGlobe));
+          vec3 v = p + (a * position.x + o * position.y) * uSize * s * mix(1.2, 1., shine);
           gl_Position = projectionMatrix * modelViewMatrix * vec4(v, 1.);
           float l = clamp(b, 0., 1.4);
-          vec3 tone = mix(mix(uDeep, uGlow, smoothstep(.2, .85, l)), vec3(.86, .97, 1.), smoothstep(.85, 1.35, l) * .8);
-          vC.rgb = mix(mix(uInk, uGlow, .35 + .5 * smoothstep(.3, 1., l)), tone, uNight);
-          vC.a = mix(.10, 1., front) * mix(.3 + .65 * min(l, 1.), .14 + .86 * min(l, 1.), uNight);
+          vec3 tone = mix(mix(vec3(.012, .347, .631), uLight, smoothstep(.2, .85, l)), vec3(.86, .97, 1.), smoothstep(.85, 1.35, l) * .8);
+          vC.rgb = mix(mix(uInk, mix(uDeep, uGlow, .45), smoothstep(.45, 1.35, l)), tone, shine);
+          vC.a = mix(.10, 1., front) * mix(1., .14 + .86 * min(l, 1.), shine);
         }`,
       fragmentShader: /* glsl */ `
         uniform float uLevel; varying vec4 vC;
@@ -148,13 +148,12 @@ export default function about(core) {
       light({
         vertexShader: `varying vec3 vN, vV; void main() { vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uGlow, uGround, uSun, uInk; uniform float uLevel, uNight, uGlobe; varying vec3 vN, vV;
+          uniform vec3 uLight, uBlack, uSun; uniform float uLevel, uGlobe; varying vec3 vN, vV;
           void main() {
             vec3 n = normalize(vN);
             float day = smoothstep(-.15, .7, dot(n, uSun)), rim = pow(1. - max(dot(n, normalize(vV)), 0.), 3.2);
-            vec3 dark = uGround + uGlow * (.004 + .026 * day + rim * (.10 + .34 * day));
-            vec3 pale = mix(uGround, uInk, .03 + .13 * (1. - day) + rim * .22);
-            gl_FragColor = vec4(mix(pale, dark, uNight), mix(.93, .96, uNight) * uGlobe * uLevel);
+            vec3 dark = uBlack + uLight * (.004 + .026 * day + rim * (.10 + .34 * day));
+            gl_FragColor = vec4(dark, .96 * uGlobe * uLevel);
             #include <colorspace_fragment>
           }`,
       })
@@ -168,14 +167,14 @@ export default function about(core) {
       uniforms: { uEdge: { value: R }, uSunView: { value: new THREE.Vector3() } },
       vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
       fragmentShader: /* glsl */ `
-        uniform vec3 uGlow, uSunView; uniform float uLevel, uNight, uGlobe, uEdge; varying vec2 vP;
+        uniform vec3 uGlow, uLight, uSunView; uniform float uLevel, uNight, uGlobe, uEdge; varying vec2 vP;
         void main() {
           float r = length(vP) / uEdge, out_ = r - 1.;
           float a = out_ > 0. ? exp(-out_ * 13.) * .62 + exp(-out_ * 3.6) * .12 : exp(out_ * 34.) * .62;
           a *= smoothstep(1.9, 1.3, r);
           float side = dot(vP / max(length(vP), .001), uSunView.xy) * .75 + uSunView.z * .45;
           a *= .16 + .95 * smoothstep(-.55, .75, side);
-          gl_FragColor = vec4(uGlow, a * uGlobe * uLevel * mix(.5, 1., uNight));
+          gl_FragColor = vec4(mix(mix(vec3(.0, .42, .78), uLight, clamp(a * 1.6, 0., 1.)), uGlow, uNight), min(1., a * mix(1.5, 1., uNight)) * uGlobe * uLevel);
           #include <colorspace_fragment>
         }`,
     })
@@ -195,7 +194,7 @@ export default function about(core) {
       light({
         uniforms: { uSpin: P.uSpin },
         vertexShader: `uniform mat3 uSpin; varying float vF; void main() { vec3 n = uSpin * position; vec4 c = modelViewMatrix * vec4(n * ${(R * 0.995).toFixed(3)}, 1.); vF = smoothstep(-.1, .4, dot(normalize(mat3(modelViewMatrix) * n), normalize(-c.xyz))); gl_Position = projectionMatrix * c; }`,
-        fragmentShader: /* glsl */ `uniform vec3 uGlow; uniform float uLevel, uGlobe; varying float vF; void main() { gl_FragColor = vec4(uGlow, mix(.02, .13, vF) * uGlobe * uLevel);
+        fragmentShader: /* glsl */ `uniform vec3 uLight; uniform float uLevel, uGlobe; varying float vF; void main() { gl_FragColor = vec4(uLight, mix(.02, .13, vF) * uGlobe * uLevel);
           #include <colorspace_fragment>
         }`,
       })
@@ -211,7 +210,7 @@ export default function about(core) {
     side: THREE.DoubleSide,
     vertexShader: `varying vec2 vP; void main() { vP = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uGlow; uniform float uLevel, uOn, uNight, uBeat; varying vec2 vP;
+      uniform vec3 uLight; uniform float uLevel, uOn, uBeat; varying vec2 vP;
       void main() {
         float r = length(vP), f = fwidth(r), a = 0.;
         for (int i = 0; i < 3; i++) {
@@ -219,13 +218,13 @@ export default function about(core) {
           a += (1. - smoothstep(.006, .006 + f * 1.6, abs(r - .1 - t * .85))) * pow(1. - t, 1.6);
         }
         a += (1. - smoothstep(.075, .075 + f * 1.5, r)) + exp(-r * r * 40.) * .5;
-        gl_FragColor = vec4(mix(uGlow, vec3(1.), uNight * .6), min(a, 1.) * uOn * uLevel);
+        gl_FragColor = vec4(mix(uLight, vec3(1.), .6), min(a, 1.) * uOn * uLevel);
         #include <colorspace_fragment>
       }`,
   })
   const beacon = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), beaconMat)
   beacon.renderOrder = 6
-  const mast = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), set.line({ opacity: 0.9 }))
+  const mast = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), set.line({ opacity: 0.9, tone: 'mid' }))
   mast.renderOrder = 6
   mast.frustumCulled = false
   const label = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), set.flat({ tone: 'ink', opacity: 1, blend: false }))
@@ -274,7 +273,7 @@ export default function about(core) {
       side: THREE.DoubleSide,
       vertexShader: `varying float vY, vF; void main() { vY = uv.y; vec4 c = modelViewMatrix * vec4(position, 1.); vF = abs(dot(normalize(normalMatrix * normal), normalize(-c.xyz))); gl_Position = projectionMatrix * c; }`,
       fragmentShader: /* glsl */ `uniform vec3 uGlow; uniform float uLevel, uGlobe, uNight; varying float vY, vF; void main() {
-        gl_FragColor = vec4(uGlow, pow(vF, 1.8) * pow(1. - vY, 1.7) * .3 * (1. - uGlobe) * uLevel * mix(.6, 1., uNight));
+        gl_FragColor = vec4(mix(mix(vec3(.0, .36, .72), vec3(.85, .97, 1.), pow(1. - vY, 3.)), uGlow, uNight), mix(2.4, 1., uNight) * pow(vF, 1.8) * pow(1. - vY, 1.7) * .3 * (1. - uGlobe) * uLevel);
         #include <colorspace_fragment>
       }`,
     })

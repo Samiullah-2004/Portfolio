@@ -31,7 +31,13 @@ export const norm = (s) =>
     .replace(/[^a-z0-9]/g, '') // dots, spaces, hyphens, slashes, brackets
 
 /** All the keys a label can be known by: the whole label plus the parts outside / inside brackets. */
+const known = new Map() // the same labels are asked for hundreds of times
 export function keysOf(label) {
+  if (!known.has(label)) known.set(label, readKeys(label))
+  return known.get(label)
+}
+
+function readKeys(label) {
   const keys = new Set([norm(label)])
   const m = String(label).match(/^(.*?)\s*\((.*)\)\s*$/)
   if (m) {

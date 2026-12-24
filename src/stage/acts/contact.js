@@ -14,11 +14,11 @@ const mix = (a, b, t) => a + (b - a) * t
 const HALF = Math.tan((20 * Math.PI) / 180)
 
 export default function contact(core) {
-  const { holo, camera, quality } = core
+  const { holo, camera } = core
   const group = new THREE.Group()
   const set = holo.set()
 
-  const N = quality === 'low' ? 6500 : 11000
+  const N = 11000
   const P = new Float32Array(N * 4) // where each one is, and how much it glows
   const V = new Float32Array(N * 3)
   const T = new Float32Array(N * 3) // its place in the word
@@ -53,13 +53,13 @@ export default function contact(core) {
           gl_Position = projectionMatrix * c;
           float front = smoothstep(-.12, .12, aP.z);
           float twinkle = .82 + .18 * sin(uTime * (1. + aDice * 2.) + aDice * 40.);
-          float s = mix(.024, .036, aDice) * mix(1., .8, hot);
+          float s = mix(.024, .036, aDice) * mix(1., .8, hot) * mix(1.3, 1., uNight);
           gl_PointSize = max(1.35, s * uPx / -c.z);
           vec3 night = mix(mix(uGlow, vec3(.9, .98, 1.), .12 + .6 * front), uGlow, max(hot, uEnd * .92));
-          vec3 day = mix(uInk, uGlow, max(hot, uEnd * .5) * .9 + .1);
+          vec3 day = mix(uInk, uGlow, max(max(hot, uEnd * .7), aDice * aDice * .45));
           vC.rgb = mix(day, night, uNight);
-          vC.a = mix(mix(mix(.62, .42, uNight), 1., front), .8, max(hot, uEnd)) * twinkle * step(-.5, aP.w);
-          vC.a *= mix(1., mix(.35, 1., smoothstep(-3., 2.4, aP.z)), uEnd);
+          vC.a = mix(mix(mix(.75, .42, uNight), 1., front), mix(1., .8, uNight), max(hot, uEnd)) * mix(1., twinkle, uNight) * step(-.5, aP.w);
+          vC.a *= mix(1., mix(mix(.6, .35, uNight), 1., smoothstep(-3., 2.4, aP.z)), uEnd);
         }`,
       fragmentShader: /* glsl */ `
         uniform float uLevel; varying vec4 vC;
@@ -76,7 +76,7 @@ export default function contact(core) {
   group.add(cloud)
 
   // a soft light behind the word and behind the reactor at the end
-  const aura = set.glow({ size: 1, opacity: 0.13, day: 0.1 })
+  const aura = set.glow({ size: 1, opacity: 0.13, day: 1.4, shine: true })
   aura.renderOrder = -1
   group.add(aura)
 

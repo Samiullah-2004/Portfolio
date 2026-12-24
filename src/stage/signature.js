@@ -34,20 +34,38 @@ const beside = (gap) => ({
 export const SIGNATURES = {
   wide: beside(50),
   narrow: beside(225), // the head takes more of a narrow window
-  // for a phone held upright: the same hand, written close together
-  close: {
-    middle: [480, 190],
-    width: 900,
+}
+
+/** For an upright window, where the head leaves only a strip on each side: a tall S beside the face, the
+    line behind the neck, and a-m-i coming out above the shoulder. Drawn round the portrait itself: x
+    from the middle of the face, y from the top of the photo, in photo pixels times UPRIGHT.
+    `half`: how many photo pixels fit between the middle of the face and the window's edge. */
+export const UPRIGHT = 3
+export const upright = (half) => {
+  const edge = half - 9
+  // the S gets wider towards its foot, as the face does the other way round
+  const sx = (edge - 132) / 248
+  const tall = Math.min(320, Math.max(232, sx * 440))
+  const s = S.map(([x, y]) => [-edge + (x - 60) * sx * (1 + 0.32 * Math.max(0, y / 330)), 402 - ((346 - y) * tall) / 362])
+  // a-m-i stands on the shoulder and keeps to the free side of the neck
+  const fx = Math.min(0.46, (edge - 92) / 478)
+  const fy = Math.min(0.6, fx * 1.95)
+  const letter = ([x, y]) => [92 + (x - 352) * fx + (240 - y) * fy * 0.16, 386 - (240 - y) * fy - (x - 352) * fx * 0.05]
+  return {
+    middle: [0, 0],
+    width: 2 * half * UPRIGHT,
     strokes: [
       [
-        ...S, [220, 238], [318, 236],
-        [416, 184], [456, 134], [420, 112], [372, 138], [352, 196], [376, 238], [426, 200], [464, 128], [450, 200], [468, 240],
-        [510, 180], [534, 130], [548, 146], [532, 238], [564, 170], [590, 128], [604, 146], [588, 236], [620, 170], [646, 128], [658, 150], [644, 216], [666, 240],
-        [706, 184], [724, 130], [708, 206], [732, 240], [786, 214], [846, 160],
+        ...s, [-70, 372], [0, 384], [62, 384],
+        ...[
+          [416, 184], [456, 134], [420, 112], [372, 138], [352, 196], [376, 238], [426, 200], [464, 128], [450, 200], [468, 240],
+          [510, 180], [534, 130], [548, 146], [532, 238], [564, 170], [590, 128], [604, 146], [588, 236], [620, 170], [646, 128], [658, 150], [644, 216], [666, 240],
+          [706, 184], [724, 130], [708, 206], [732, 240], [772, 212], [810, 130],
+        ].map(letter),
       ],
-      [[736, 76], [748, 68], [760, 66]],
-    ].map(lean),
-  },
+      [[700, 92], [728, 70], [764, 58]].map(letter),
+    ].map((points) => points.map(([x, y]) => [x * UPRIGHT, y * UPRIGHT])),
+  }
 }
 
 /** Centripetal Catmull-Rom through the points → evenly spaced [x, y, width 0..1]. */

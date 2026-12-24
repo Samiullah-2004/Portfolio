@@ -207,9 +207,12 @@ const Stack = () => {
                         ))}
                       </ul>
                     </Fade>
-                    <div aria-live="polite" className={`grid transition-[grid-template-rows] duration-500 ease-suit ${mine ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                      <div className="overflow-hidden">{mine && <Answer skill={skillOf.get(held.name)} />}</div>
-                    </div>
+                    {/* always there, so it is measured before it opens; without it the answer would run over the picture */}
+                    <Fade>
+                      <div aria-live="polite" className={`grid transition-[grid-template-rows] duration-500 ease-suit ${mine ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                        <div className="overflow-hidden">{mine && <Answer skill={skillOf.get(held.name)} />}</div>
+                      </div>
+                    </Fade>
                   </div>
                 )
               })}

@@ -53,16 +53,23 @@ export async function createAtlas(tools, icons, { cell = 144, renderer }) {
   const c = document.createElement('canvas')
   c.width = COLS * cell
   c.height = rows * cell
-  const g = c.getContext('2d')
+  // painted by the processor: a hundred small drawings would hold up the graphics chip, and with it
+  // the picture on screen. The chip gets the finished sheet in one go
+  const g = c.getContext('2d', { willReadFrequently: true })
   g.imageSmoothingQuality = 'high'
   const one = document.createElement('canvas')
   one.width = one.height = cell
-  const o = one.getContext('2d')
+  const o = one.getContext('2d', { willReadFrequently: true })
   o.imageSmoothingQuality = 'high'
-  const pictures = await Promise.all(jobs.map((j) => (j.url ? drawable(j.url).catch(() => null) : null)))
+  const loaded = []
+  for (const [i, j] of jobs.entries()) {
+    loaded.push(j.url ? drawable(j.url).catch(() => null) : null)
+    if (i % 4 === 3) await new Promise((r) => setTimeout(r)) // reading a drawing takes the page's time
+  }
+  const pictures = await Promise.all(loaded)
   for (const [i, img] of pictures.entries()) {
     if (!img) continue
-    if (i % 6 === 5) await new Promise(requestAnimationFrame) // a few in each frame, so nothing stutters
+    if (i % 2) await new Promise(requestAnimationFrame) // a few in each frame, so nothing stutters
     o.globalCompositeOperation = 'source-over'
     o.clearRect(0, 0, cell, cell)
     const k = (cell * 0.84) / Math.max(img.naturalWidth, img.naturalHeight)

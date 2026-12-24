@@ -53,7 +53,7 @@ export function createDust(holo, count) {
     fragmentShader: /* glsl */ `
       uniform vec3 uTint; uniform float uLevel, uNight; varying float vA;
       void main() {
-        gl_FragColor = vec4(uTint, vA * uLevel * mix(.55, .7, uNight));
+        gl_FragColor = vec4(uTint, vA * uLevel * mix(.85, .7, uNight));
         #include <colorspace_fragment>
       }`,
   })

@@ -17,7 +17,7 @@
     const next = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16)
     const LOOKS = {
       night: { ground: '#08090b', line: '186,232,250', head: '#eafaff', glow: '110,214,255' },
-      day: { ground: '#e6e9ec', line: '20,58,78', head: '#0b6c86', glow: '11,108,134' },
+      day: { ground: '#ecf1f4', line: '10,38,56', head: '#005c80', glow: '0,122,172' },
     }
     // light to dark, for the filled drawing
     const METAL = [null, ['#e4eaee', '#87919a'], ['#a9b3bb', '#5a646d'], ['#69747e', '#333b43'], ['#252b31', '#14181c'], ['#d2a45c', '#7d5b2a']]
@@ -77,7 +77,7 @@
     const ink = (zoom, strength, time) => {
       const hair = Math.max(1, D * 0.65)
       const heads = []
-      const alpha = { '-1': 0.2, 0: 0.42, 1: 0.66, 2: 1 }
+      const alpha = look === LOOKS.day ? { '-1': 0.34, 0: 0.72, 1: 0.95, 2: 1 } : { '-1': 0.2, 0: 0.42, 1: 0.66, 2: 1 }
       for (const w of [-1, 0, 1, 2]) {
         ctx.beginPath()
         for (const s of strokes) {

@@ -29,7 +29,7 @@ One 3D world sits behind the page. Each section has its own set, and scrolling f
 - **An opening that starts at once:** the blueprint is written into the HTML, so it draws while the 3D loads. A click, a key or a scroll speeds it up.
 - **Its own cursor and scroll rail:** the arrowhead is a real browser cursor, so it never lags; four brackets follow it and lock on to whatever can be pressed. The scrollbar is a scale with a shield to drag and the section names beside it. Touch screens keep their own way.
 - **Real 3D:** three.js, in a file of its own. Plain images take over if a device can't draw 3D, and sharpness steps down by itself on slow graphics.
-- **Dark by default**, with a light theme one click away. The choice is remembered.
+- **Dark by default**, with a light theme one click away, designed on its own: dark machines with bright light on them, standing in front of a soft blue shade on bright ground. The choice is remembered.
 - **Search everything** with Ctrl K or `/`.
 - **Accessible:** keyboard friendly, visible focus, skip link, and an animations on/off switch.
 - **Search engines:** the build writes a complete HTML page for every route, with structured data and a sitemap.

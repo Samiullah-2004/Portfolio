@@ -31,12 +31,12 @@
 
 /* Graphite, machined silver, and the light of the reactor (src/stage/holo.js holds the same tones) */
 :root {
-  --ground: #e6e9ec;
-  --sheet: #f5f7f8;
+  --ground: #ecf1f4;
+  --sheet: #fbfdfe;
   --ink: #12181e;
-  --soft: #48525c;
-  --glow: #0b6079;
-  --line: rgb(18 30 42 / 0.2);
+  --soft: #3f4a54;
+  --glow: #004d6d;
+  --line: rgb(18 30 42 / 0.22);
   color-scheme: light;
 }
 :root[data-theme='night'] {
@@ -219,6 +219,31 @@ html[data-front='boot'] #stage { z-index: 300; } /* the opening draws on top of 
   z-index: -1;
   background: linear-gradient(to bottom, var(--ground) 45%, transparent);
   pointer-events: none;
+}
+/* by day a shade stands behind the 3D. Where words seldom pass under the bar on the home page (the
+   right side; on phones the whole of it, see lib/fades.js) the canvas draws the veil itself, in the
+   colours it has at that spot (stage/holo.js). For the few that do pass there (data-veil, components/
+   Nav.jsx) the whole veil comes back */
+[data-theme='day'][data-stage='on'] .veil-words::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--ground) 45%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-theme='day'][data-stage='on'] .veil-words[data-cover]::after,
+/* the plain photo stands in for the portrait */
+[data-theme='day'][data-stage='on']:has(#home > img) .veil-words::after { opacity: 1; }
+@media (max-width: 1023px) and (min-height: 501px), (max-width: 1023px) and (orientation: portrait) {
+  [data-theme='day'][data-stage='on'] .veil-words::before { background: none; }
+}
+@media (min-width: 1024px) {
+  [data-theme='day'][data-stage='on'] .veil-words::before {
+    mask-image: linear-gradient(to right, #000 42%, transparent 60%);
+  }
 }
 
 /* ─── A projected screenshot ────────────────────────────────────────────── */

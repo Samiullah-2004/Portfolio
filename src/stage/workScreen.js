@@ -71,7 +71,7 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(bend(vQ, 0.), 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMapA; uniform vec2 uHalfA; uniform vec3 uGlow; uniform float uSweep, uNight, uTime;
+        uniform sampler2D uMapA; uniform vec2 uHalfA; uniform vec3 uLight; uniform float uSweep, uTime;
         varying vec2 vUv; varying vec2 vQ;
         void main() {
           vec3 c = texture2D(uMapA, vUv, -.55).rgb;
@@ -80,10 +80,10 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
           // the surface is light: its outermost rim glows and carries a hint of scan lines
           float rim = exp(-d * 40.);
           float scan = .5 + .5 * sin(vQ.y * 150. + uTime * 2.);
-          c = mix(c, uGlow, rim * (.36 + .16 * scan) * mix(.8, 1., uNight));
-          c += uGlow * exp(-d * 9.) * scan * .02 * uNight;
+          c = mix(c, uLight, rim * (.36 + .16 * scan));
+          c += uLight * exp(-d * 9.) * scan * .02;
           float s = (vUv.y - (1.15 - uSweep * 1.3)) * 14.;
-          c += uGlow * (exp(-abs(s) * 1.6) * .2 + smoothstep(0., 3., s) * smoothstep(5., 1., s) * .03) * step(uSweep, .999) * mix(-.25, 1., uNight);
+          c += uLight * (exp(-abs(s) * 1.6) * .2 + smoothstep(0., 3., s) * smoothstep(5., 1., s) * .03) * step(uSweep, .999);
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }`,
@@ -198,18 +198,18 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(at + p, 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMapA, uMapB; uniform vec3 uGlow, uDeep, uInk, uGround; uniform float uNight;
+        uniform sampler2D uMapA, uMapB; uniform vec3 uLight, uDeep, uBlack; uniform float uNight;
         varying vec2 vUv, vIn; varying float vSide, vLight, vFront, vSpark, vDim, vHot, vIsWall;
         void main() {
           vec3 a = texture2D(uMapA, vUv, -.5).rgb, b = texture2D(uMapB, vUv, -.5).rgb;
           vec3 c = mix(a, b, vSide);
-          c = mix(c, uGround, vDim * .62);
+          c = mix(c, uBlack, vDim * .62);
           vec2 e = min(vIn, 1. - vIn) * vec2(16., 9.);
           float rim = smoothstep(.16, .04, min(e.x, e.y));
-          c = mix(c, uGlow, rim * mix(.3, 1., vHot) * vIsWall);
+          c = mix(c, uLight, rim * mix(.3, 1., vHot) * vIsWall);
           vec3 own = textureLod(uMapB, vUv, 4.).rgb; // a memory of the colour it is about to be
-          vec3 light = mix(mix(uDeep, uGlow, .25 + vSpark * .7), mix(uDeep * .32, uGlow, vSpark * 1.5) + own * .6 / (1. + 2. * dot(own, vec3(.33))), uNight);
-          light = mix(light, uInk, clamp(vSpark - .55, 0., 1.) * uNight);
+          vec3 light = mix(uDeep * mix(1., .32, uNight), uLight, vSpark * mix(1.1, 1.5, uNight)) + own * .6 / (1. + 2. * dot(own, vec3(.33)));
+          light = mix(light, vec3(.807, .880, .913), clamp(vSpark - .55, 0., 1.));
           c = mix(light, c, vFront * (1. - vLight * .82));
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
@@ -275,7 +275,7 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
         fragmentShader: /* glsl */ `
           uniform vec3 uGlow; uniform float uLevel, uNight, uOpen; varying float vS;
           void main() {
-            gl_FragColor = vec4(uGlow, vS * uLevel * mix(.8, .95, uNight) * (1. - .35 * uOpen));
+            gl_FragColor = vec4(uGlow, min(1., vS * mix(1.5, .95, uNight)) * uLevel * (1. - .35 * uOpen));
             #include <colorspace_fragment>
           }`,
       })
@@ -299,7 +299,7 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
             gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, -.55, 1.);
           }`,
         fragmentShader: /* glsl */ `
-          uniform sampler2D uMapA, uMapB; uniform vec2 uHalf; uniform vec3 uGlow, uDeep; uniform float uU, uLevel, uNight, uWallA, uWallB, uPower;
+          uniform sampler2D uMapA, uMapB; uniform vec2 uHalf; uniform vec3 uDeep, uBlack; uniform float uU, uLevel, uNight, uWallA, uWallB, uPower;
           varying vec2 vP;
           vec3 soft(sampler2D m, vec2 uv) {
             return (textureLod(m, uv + vec2(.05, .04), 6.).rgb + textureLod(m, uv + vec2(-.05, .04), 6.).rgb + textureLod(m, uv - vec2(.05, .04), 6.).rgb + textureLod(m, uv + vec2(.05, -.04), 6.).rgb) * .25;
@@ -313,7 +313,10 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
             vec2 deep = uHalf - abs(vP);
             float open = mix(1., .12, smoothstep(0., 1.1, deep.x) * smoothstep(0., .8, deep.y)); // darker in the empty frame
             vec3 night = (c * .8 / (1. + 2.4 * dot(c, vec3(.33))) + uDeep * .075 * uPower) * open * mix(1., .16, mix(uWallA, uWallB, uU));
-            gl_FragColor = vec4(mix(mix(c, uDeep, .35), night, uNight), a * mix(.26, 1., uNight));
+            // by day: a sheet of dark glass in the frame, and round it the shade it throws
+            vec3 day = mix(uDeep * .8, uBlack + uDeep * .1 * uPower, smoothstep(-.1, .5, min(deep.x, deep.y)));
+            float in_ = smoothstep(-.02, .02, min(deep.x, deep.y));
+            gl_FragColor = vec4(mix(day, night, uNight), mix(mix(a * .55, .9 * uLevel, in_), a, uNight));
             #include <colorspace_fragment>
           }`,
       })
@@ -358,7 +361,7 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
             gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
           }`,
         fragmentShader: /* glsl */ `
-          uniform sampler2D uMapA, uMapB; uniform vec3 uGlow, uDeep; uniform float uLevel, uTime, uNight, uPower, uU, uOpen, uWallA, uWallB;
+          uniform sampler2D uMapA, uMapB; uniform vec3 uGlow, uDeep, uLight; uniform float uLevel, uTime, uNight, uPower, uU, uOpen, uWallA, uWallB;
           varying vec2 vF; varying float vW, vUp;
           float h1(float x) { return fract(sin(x * 91.345) * 47453.5453); }
           float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
@@ -376,7 +379,12 @@ export function createScreen({ holo, set, lens, slots, thumb }) {
             float a = (ray * edge * .5 * fall + line * .35 * (1. - vUp) * step(abs(l), .5)) * (1. + uOpen * .6) * uPower;
             // the foot of the beam is almost white
             c = mix(c, vec3(1.), pow(1. - vUp, 9.) * .7 * uNight);
-            gl_FragColor = vec4(c, clamp(a, 0., 1.) * uLevel * mix(.4, .85, uNight));
+            if (uNight < .5) {
+              // in a bright room a beam is a body of blue air with white rays in it
+              c = mix(mix(vec3(.0, .36, .72), uLight, smoothstep(.1, .75, ray)), vec3(1.), smoothstep(.55, 1., ray) * .75 + pow(1. - vUp, 5.) * .6);
+              a = (edge * (.34 + .9 * ray) * (fall * .9 + .1) * mix(.38, 1., smoothstep(.02, .26, vUp)) + line * .8 * (1. - vUp * .6) * step(abs(l), .5)) * (1. + uOpen * .5) * uPower;
+            }
+            gl_FragColor = vec4(c, clamp(a, 0., 1.) * uLevel * mix(.8, .85, uNight));
             #include <colorspace_fragment>
           }`,
       })

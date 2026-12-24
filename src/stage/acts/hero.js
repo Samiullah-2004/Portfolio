@@ -8,62 +8,20 @@
 import * as THREE from 'three'
 import photoUrl from '../../assets/images/hero/samiullah.webp'
 import piecesUrl from '../../assets/images/hero/pieces.webp'
-import { SIGNATURES, trace } from '../signature.js'
+import { BACKDROP } from '../holo.js'
+import { FIELDS, cutPhoto } from '../photo.js'
+import { SIGNATURES, UPRIGHT, trace, upright } from '../signature.js'
 
 const D = 10 // camera distance
 const FOV = 32
 const TALL = 2 * D * Math.tan(((FOV / 2) * Math.PI) / 180) // height of the window, in units, at the portrait
-const FACE = { x: 328, y: 215, rx: 135, ry: 215 } // in photo pixels: finer pieces here
 const HEAD = 356 // from the hair to the chin, in photo pixels
 const SECONDS = 3.5
 
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
 
-/** Photo → pieces. Fine squares where there is detail, larger ones on the plain jumper. */
-function cut(img, fine) {
-  const W = img.width
-  const H = img.height
-  const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
-  const g = c.getContext('2d', { willReadFrequently: true })
-  g.drawImage(img, 0, 0)
-  const px = g.getImageData(0, 0, W, H).data
-  const read = (x, y, s) => {
-    let r = 0, gr = 0, b = 0, a = 0, n = 0
-    for (let j = Math.floor(y); j < y + s; j++)
-      for (let i = Math.floor(x); i < x + s; i++) {
-        if (i < 0 || j < 0 || i >= W || j >= H) continue
-        const k = (j * W + i) * 4
-        const al = px[k + 3] / 255
-        r += px[k] * al
-        gr += px[k + 1] * al
-        b += px[k + 2] * al
-        a += al
-        n++
-      }
-    return a ? { r: r / a / 255, g: gr / a / 255, b: b / a / 255, a: a / Math.max(1, n) } : { r: 0, g: 0, b: 0, a: 0 }
-  }
-  const out = []
-  const big = fine * 2
-  for (let y = 0; y < H; y += big)
-    for (let x = 0; x < W; x += big) {
-      const q = [read(x, y, fine), read(x + fine, y, fine), read(x, y + fine, fine), read(x + fine, y + fine, fine)]
-      const face = ((x - FACE.x) / FACE.rx) ** 2 + ((y - FACE.y) / FACE.ry) ** 2 < 1
-      const l = q.map((p) => (p.a > 0.4 ? p.r * 0.3 + p.g * 0.59 + p.b * 0.11 : 0))
-      const detail = Math.max(...l) - Math.min(...l)
-      if (face || (detail > 0.09 && q.some((p) => p.a > 0.5)))
-        q.forEach((p, i) => p.a > 0.5 && out.push([x + (i % 2) * fine + fine / 2, y + (i > 1 ? fine : 0) + fine / 2, fine, p, face]))
-      else {
-        const p = read(x, y, big)
-        if (p.a > 0.5) out.push([x + fine, y + fine, big, p, false])
-      }
-    }
-  return { cells: out, W, H }
-}
-
 export default function hero(core) {
-  const { holo, picture, quality, emit, alive } = core
+  const { holo, picture, emit, alive } = core
   const group = new THREE.Group()
   const u = {
     ...holo.u,
@@ -97,10 +55,13 @@ export default function hero(core) {
     }`
 
   let pieces = null
-  const build = (img) => {
-    const { cells, W, H } = cut(img, quality === 'low' ? 4 : 3)
-    const n = cells.length
-    const HALO = quality === 'low' ? 500 : 1100
+  const build = async (img) => {
+    const W = img.width
+    const H = img.height
+    const px = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data
+    const cells = (await core.ask?.('photo', { px, W, H, fine: 3 })) ?? cutPhoto({ px, W, H, fine: 3 })
+    const n = cells.length / FIELDS
+    const HALO = 1100
     const geo = new THREE.InstancedBufferGeometry()
     geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3))
     geo.setIndex([0, 1, 2, 0, 2, 3])
@@ -110,15 +71,15 @@ export default function hero(core) {
     for (let i = 0; i < n + HALO; i++) {
       rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4)
       if (i < n) {
-        const [x, y, s, p, face] = cells[i]
-        const L = p.r * 0.3 + p.g * 0.59 + p.b * 0.11
+        const [x, y, s, r, g, b, face] = cells.subarray(i * FIELDS, (i + 1) * FIELDS)
+        const L = r * 0.3 + g * 0.59 + b * 0.11
         // mostly silver, with a little of the photo's own colour left in
         const keep = 0.42
-        home.set([x - W / 2, y, s, face ? 1 : 0], i * 4)
-        tone.set([lin(L + (p.r - L) * keep), lin(L + (p.g - L) * keep), lin(L + (p.b - L) * keep), lin(L)], i * 4)
+        home.set([x - W / 2, y, s, face], i * 4)
+        tone.set([lin(L + (r - L) * keep), lin(L + (g - L) * keep), lin(L + (b - L) * keep), lin(L)], i * 4)
       } else {
-        const c = cells[Math.floor(Math.random() * n)]
-        home.set([c[0] - W / 2, c[1], 3 + Math.random() * 4, 2], i * 4)
+        const c = Math.floor(Math.random() * n) * FIELDS
+        home.set([cells[c] - W / 2, cells[c + 1], 3 + Math.random() * 4, 2], i * 4)
         const L = 0.25 + Math.random() * 0.6
         tone.set([L, L, L, L], i * 4)
       }
@@ -183,10 +144,10 @@ export default function hero(core) {
           p.xy += (p.xy - c) * fly * (.6 + 2.6 * aRnd.w);
           p.z += (aRnd.y - .5) * 7. * fly;
 
-          // size: brighter spot, bigger piece (by day: darker spot, bigger piece)
+          // size: brighter spot, bigger piece (by day every piece is nearly full, in the photo's own colour)
           float L = aTone.w;
           float want = mix(1. - pow(L, .62), max(L, .011), uNight);
-          float s = clamp(.24 + .74 * pow(want, mix(1.05, .3, uNight)), .2, .97);
+          float s = mix(mix(.86, .97, want), clamp(.24 + .74 * pow(want, .3), .2, .97), uNight);
           float quiet = halo ? 0. : smoothstep(uName.x, uName.y, aHome.y);
           s *= mix(1., mix(.42, .62, uNight), quiet);
           // almost nothing behind the sentence
@@ -218,13 +179,14 @@ export default function hero(core) {
           vTile = vec2(mod(id, 6.), floor(id / 6.));
           // night: the piece gives off the light its area would need; day: it is ink
           vec3 lit = aTone.rgb * min(1.04 / (s * s), 7.5) * mix(1., .28, quiet * smoothstep(.1, .4, L)) * (.86 + .28 * aRnd.z) + vec3(.004, .007, .009);
-          vec3 ink = mix(vec3(.012, .02, .03), aTone.rgb * .55, .55);
+          vec3 ink = aTone.rgb * mix(1.14, .8, want) + vec3(.004, .007, .010);
           vTone = mix(ink, min(lit, vec3(1.)), uNight);
           vHot = uBurst * (1. - smoothstep(0., .42, uForm));
           vA = smoothstep(.25, 1.1, -mv.z);
         }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D uPieces; uniform float uLevel, uNight; uniform vec3 uGround;
+        ${BACKDROP}
         varying vec2 vUv, vTile; varying vec3 vTone; varying float vShow, vA, vHot;
         void main() {
           vec3 c = vTone;
@@ -235,7 +197,7 @@ export default function hero(core) {
           c = mix(c, vec3(.75, .95, 1.), vHot * .9);
           float a = uLevel * vA;
           if (a < .02) discard;
-          gl_FragColor = vec4(mix(uGround, c, a), 1.); // solid pieces: no sorting needed
+          gl_FragColor = vec4(mix(backdrop(), c, a), 1.); // solid pieces: no sorting needed
           #include <colorspace_fragment>
         }`,
     })
@@ -316,11 +278,11 @@ export default function hero(core) {
     geo.setIndex(idx)
     return { geo, tips, width }
   }
-  const hands = { wide: written(SIGNATURES.wide), narrow: written(SIGNATURES.narrow), close: written(SIGNATURES.close) }
+  const hands = { wide: written(SIGNATURES.wide), narrow: written(SIGNATURES.narrow) }
   let hand = hands.wide
   {
     const mat = new THREE.ShaderMaterial({
-      uniforms: { ...u, uPen: pen, uSig: { value: new THREE.Vector4() } }, // centre x, y, scale; 1 = over the shirt instead of behind the head
+      uniforms: { ...u, uPen: pen, uSig: { value: new THREE.Vector4() } }, // centre x, y, scale; 1 = drawn round the portrait, for an upright window
       transparent: true,
       depthWrite: false,
       depthTest: false,
@@ -331,7 +293,7 @@ export default function hero(core) {
           vec2 p = uSig.xy + position.xy * uSig.z + aSide.xy * uInkWidth * (.45 + 1.7 * aSide.z);
           vAt = aAt; vE = aSide.w;
           vQ = vec2((p.x - uOff.x) / uPx + uSize.x * .5, (uOff.y - p.y) / uPx);
-          vec4 q = projectionMatrix * modelViewMatrix * vec4(p, -.35, 1.);
+          vec4 q = projectionMatrix * modelViewMatrix * vec4(p, -.35 + .34 * uSig.w, 1.);
           vN = q.xy / q.w;
           gl_Position = q;
         }`,
@@ -342,15 +304,13 @@ export default function hero(core) {
           if (vAt > uPen) discard;
           float tip = smoothstep(.03, 0., uPen - vAt) * step(uPen, .999);
           vec2 q = vec2(vQ.x, uSize.y - vQ.y) / uSize;
-          float head = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uPhoto, q, 4.).a * (1. - uSig.w) : 0.;
-          float a = mix(mix(.46, .62, uNight), .04, head) * (1. - .72 * (1. - uSig.w) * smoothstep(-.28, -.62, vN.y)); // quieter behind the head and the name
+          float head = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uPhoto, q, 4.).a : 0.;
+          float a = mix(mix(.8, .62, uNight) * (1. + .25 * uSig.w), .04, head) * (1. - .72 * smoothstep(-.28, -.62, vN.y)); // quieter behind the head and the name
           a *= 1. - .62 * (1. - smoothstep(uWords.x - .1, uWords.x + .1, vN.x)) * (1. - smoothstep(-.2, -.02, vN.y)); // behind the sentence
           a *= 1. - .62 * smoothstep(uWords.y - .1, uWords.y, vN.y); // behind the menu
           a *= 1. - smoothstep(.55, 1., abs(vE));
           vec3 ink = uInk * mix(1., .62, uNight);
-          ink = mix(ink, vec3(.86, .9, .93), uSig.w * (1. - uNight)); // by day the shirt is dark: light ink on it
-          a *= mix(1., mix(1.9, 1.35, uNight), uSig.w);
-          vec3 c = mix(ink, mix(uGlow, ink, uSig.w * (1. - uNight)), tip);
+          vec3 c = mix(ink, uGlow, tip);
           gl_FragColor = vec4(c, (a + tip * (1. - head * .8)) * uLevel * (1. - smoothstep(0., .4, uFly)));
           #include <colorspace_fragment>
         }`,
@@ -387,31 +347,33 @@ export default function hero(core) {
     // on phones and tablets the sentence lies on the shirt: thin the whole width from there down
     if (under) u.uName.value.set(Math.min(start, y(t) - 75), Math.min(start + 110, y(t)))
   }
-  /** The signature: behind the head, or in an upright window, where the head leaves no room beside
-      it, across the shirt, between the chin and the sentence. */
+  /** The signature, always behind the head. In an upright window the head leaves only a strip on each
+      side, so there it is written round the portrait. */
   let page = null
-  let onShirt = false
+  let round = false
+  let fits = 0 // the room the upright one was written for
   const sign = () => {
     if (!page) return
     const { w, h } = page
     const unit = TALL / h
-    hand = onShirt ? hands.close : w / h > 1.62 ? hands.wide : hands.narrow
-    let wide = Math.min(w * 0.94, h * 1.86)
-    let cy = h * 0.38
-    if (onShirt) {
-      const from = place.top + place.scale * HEAD * 1.1
-      const to = sentence ? sentence[1] - 14 : Infinity
-      // the hand reaches 215 above its middle and 165 below
-      const k = Math.min(Math.min(w * 0.62, 600) / hand.width, Math.max(0, to - from) / 380)
-      wide = k * 380 < 64 ? 0 : k * hand.width // no room for it at all: rather none than an unreadable one
-      cy = Math.min(place.top + place.scale * HEAD * 1.385, to - 165 * k)
+    const ink = signature.material.uniforms
+    if (round) {
+      const half = Math.round(Math.min(w / 2 / place.scale, 380) / 4) * 4
+      if (half !== fits) {
+        hands.upright?.geo.dispose()
+        hands.upright = written(upright((fits = half)))
+      }
+      hand = hands.upright
+      ink.uSig.value.set(u.uOff.value.x, u.uOff.value.y, u.uPx.value / UPRIGHT, 1)
+      ink.uInkWidth.value = Math.min(2.4, Math.max(1.4, w / 280)) * unit
+    } else {
+      hand = w / h > 1.62 ? hands.wide : hands.narrow
+      const wide = Math.min(w * 0.94, h * 1.86)
+      ink.uSig.value.set(0, TALL / 2 - h * 0.38 * unit, (wide / hand.width) * unit, 0)
+      ink.uInkWidth.value = Math.max(1.05, wide / 900) * unit
     }
     signature.geometry = hand.geo
-    signature.renderOrder = onShirt ? 4 : 1
-    signature.visible = wide > 0
-    signature.material.uniforms.uSig.value.set(0, TALL / 2 - cy * unit, (wide / hand.width) * unit, onShirt ? 1 : 0)
-    u.uWords.value.set(onShirt ? -9 : -0.3, 1 - 168 / h)
-    u.uInkWidth.value = Math.max(1.05, wide / (onShirt ? 330 : 900)) * unit
+    u.uWords.value.set(round ? -9 : -0.3, 1 - 168 / h)
   }
   const layout = (size) => {
     const { w, h } = size
@@ -436,7 +398,7 @@ export default function hero(core) {
     start = from - 95 // the shirt has thinned out before the first letters begin
     under = size.compact
     u.uName.value.set(start, start + 110)
-    onShirt = !size.sideways && w / h < 1.1
+    round = !size.sideways && w / h < 1.1
     page = { w, h }
     around()
     sign()
@@ -449,7 +411,7 @@ export default function hero(core) {
     const [p, t] = await pictures()
     u.uPhoto.value = p
     u.uPieces.value = t
-    build(p.image)
+    await build(p.image)
     photo.visible = true
   }
   const retry = async () => {
@@ -539,11 +501,11 @@ export default function hero(core) {
       if (nib.visible) {
         const [, x, y] = penAt(pen.value)
         const s = signature.material.uniforms.uSig.value
-        nib.position.set(s.x + x * s.z, s.y + y * s.z, -0.35)
+        nib.position.set(s.x + x * s.z, s.y + y * s.z, round ? 0 : -0.35)
         // never a spot of light on the face
-        const dx = (nib.position.x - u.uOff.value.x) / (215 * u.uPx.value)
-        const dy = (nib.position.y - u.uOff.value.y + 235 * u.uPx.value) / (300 * u.uPx.value)
-        nib.visible = onShirt ? signature.visible && u.uNight.value > 0.5 : dx * dx + dy * dy > 1
+        const dx = (nib.position.x - u.uOff.value.x) / ((round ? 135 : 215) * u.uPx.value)
+        const dy = (nib.position.y - u.uOff.value.y + 235 * u.uPx.value) / ((round ? 190 : 300) * u.uPx.value)
+        nib.visible = dx * dx + dy * dy > 1
       }
 
       // one scan down the finished portrait, showing the photo as it is; by day it stops above the

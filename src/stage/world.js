@@ -7,7 +7,7 @@
 
 import * as THREE from 'three'
 import { createDust } from './dust.js'
-import { newRenderer } from './early.js'
+import { newRenderer, takeBaker } from './early.js'
 import DecodeWorker from './decode.worker.js?worker'
 import { createHolo } from './holo.js'
 import { createReactor } from './reactor.js'
@@ -44,6 +44,9 @@ function studio(pm) {
   return map
 }
 
+/** Lets the page draw and answer between two pieces of work. */
+const breathe = () => new Promise((r) => setTimeout(r))
+
 const mark = import.meta.env.DEV ? (n) => performance.mark(`world:${n}`) : () => {}
 
 export async function createWorld({ canvas, acts: makers, night, calm, emit, onLost, film: wanted, early }) {
@@ -52,6 +55,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   try {
     renderer = early?.renderer ?? newRenderer(canvas)
   } catch {
+    takeBaker().stop()
     return null
   }
   // the computer slept, or another program took the graphics chip: the page's side starts a new world
@@ -71,6 +75,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   if (/swiftshader|llvmpipe|basic render/i.test(card) && !window.__allowSoftware) {
     canvas.dataset.software = '' // trying again would not help
     renderer.dispose()
+    takeBaker().stop()
     return null
   }
 
@@ -87,10 +92,8 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   const env = studio(rooms)
   scene.environment = env
 
-  const coarse = window.matchMedia('(pointer: coarse)').matches
-  const quality = coarse || (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 ? 'low' : 'high'
-  const dust = createDust(holo, quality === 'low' ? 420 : 800)
-  scene.add(dust.mesh)
+  const dust = createDust(holo, 800)
+  scene.add(dust.mesh, holo.back, holo.veil)
 
   // ── pictures ───────────────────────────────────────────────────────────
   const pictures = new Map()
@@ -186,11 +189,12 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     pointer: { x: 0, y: 0, tx: 0, ty: 0, active: false, px: 0, py: 0 },
     size, night, calm,
   }
-  const core = { THREE, renderer, scene, camera, holo, env, quality, size, picture, rooms, night: () => holo.night, calm: () => calm, alive: () => running && !lost }
+  const core = { THREE, renderer, scene, camera, holo, env, size, picture, rooms, night: () => holo.night, calm: () => calm, alive: () => running && !lost }
 
   mark('studio')
+  await breathe()
   let density = 1
-  const maxDpr = () => Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1.75 : 2)
+  const maxDpr = () => Math.min(window.devicePixelRatio || 1, 2)
   const measureWindow = () => {
     size.w = canvas.clientWidth || window.innerWidth
     size.h = canvas.clientHeight || window.innerHeight
@@ -201,7 +205,12 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   }
   measureWindow()
 
+  const baker = takeBaker()
+  core.baked = await baker.shapes
+  core.ask = baker.ask
+  mark('baked')
   const reactor = createReactor(core)
+  await breathe()
   rooms.dispose()
   mark('reactor')
   scene.add(reactor.group)
@@ -224,6 +233,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     }
   }
 
+  await breathe()
   // ── the sets ───────────────────────────────────────────────────────────
   const stage = [] // in page order
   const byName = new Map()
@@ -241,6 +251,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     } catch (e) {
       console.error(`act "${name}" could not be built`, e)
     }
+    await breathe()
   }
   mark('acts')
   film?.warm().catch(() => {}) // while the pictures arrive; the opening asks again and hears of any trouble
@@ -258,6 +269,8 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     })
   )
   mark('init')
+  baker.stop()
+  core.baked = null
 
   // ── where the acts are on the page ─────────────────────────────────────
   let placed = [] // { act, el, start, end }
@@ -327,7 +340,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   document.documentElement.addEventListener('pointerleave', unpoint)
 
   // ── camera ─────────────────────────────────────────────────────────────
-  const shot = () => ({ pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40, shift: new THREE.Vector2(), sway: 0.25, quat: new THREE.Quaternion() })
+  const shot = () => ({ pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40, shift: new THREE.Vector2(), sway: 0.25, shade: 1, quat: new THREE.Quaternion() })
   const pose = () => ({ pos: new THREE.Vector3(), rot: new THREE.Euler(), quat: new THREE.Quaternion(), scale: 1, power: 1, show: 1 })
   const A = shot(), B = shot(), RA = pose(), RB = pose()
   const m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0)
@@ -335,6 +348,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   const frameOf = (s, p, out) => {
     out.fov = 40
     out.sway = 0.25
+    out.shade = 1
     out.shift.set(0, 0)
     out.pos.set(0, 0, 8)
     out.look.set(0, 0, 0)
@@ -375,8 +389,18 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   }
 
+  // the shade stands behind whatever the camera looks at
+  const shade = (at, strength) => {
+    renderer.getDrawingBufferSize(holo.u.uRes.value)
+    holo.back.visible = !holo.night && strength > 0.004
+    holo.veil.visible = !holo.night && sSmooth > 40
+    holo.veil.material.uniforms.uBar.value = 104 / size.h
+    holo.u.uPool.value.set(at.x, at.y, size.compact ? 0.8 : 1.12, strength)
+  }
+
   const frame = (t, dt) => {
     if (!running || lost || document.hidden) return
+    const began = performance.now()
     dt = Math.min(dt, 0.1)
     f.dt = dt
     if (!calm) f.t += dt
@@ -432,7 +456,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
       poseOf(next, 0, RB)
       if (calm) {
         const s = raw < 0.5 ? A : B
-        A.pos.copy(s.pos); A.quat.copy(s.quat); A.fov = s.fov; A.shift.copy(s.shift)
+        A.pos.copy(s.pos); A.quat.copy(s.quat); A.fov = s.fov; A.shift.copy(s.shift); A.shade = s.shade
         const q = raw < 0.5 ? RA : RB
         RA.pos.copy(q.pos); RA.quat.copy(q.quat); RA.scale = q.scale; RA.power = q.power; RA.show = q.show
       } else {
@@ -450,6 +474,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
         A.fov += (B.fov - A.fov) * e + Math.sin(Math.PI * e) * 9
         A.shift.lerp(B.shift, e)
         A.sway += (B.sway - A.sway) * e
+        A.shade += (B.shade - A.shade) * e
         // the reactor pulls ahead of the camera, turns once, and settles in its next place
         const lead = Math.sin(Math.PI * clamp01(e))
         fwd.set(0, 0, -1).applyQuaternion(A.quat)
@@ -495,6 +520,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     camera.quaternion.copy(now.quat)
     lens(A.fov, A.shift)
     camera.updateMatrixWorld()
+    shade(A.shift, A.shade)
 
     if (jump) lastPos.copy(now.pos)
     v.copy(now.pos).sub(lastPos).divideScalar(Math.max(dt, 0.004))
@@ -514,11 +540,12 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
     }
     renderer.render(scene, camera)
 
-    // too slow for this device: draw a little less finely
+    // too slow for this graphics chip: draw a little less finely. Pictures that are late because the
+    // page itself was busy don't count: drawing less finely would not make those any faster
+    const mine = (performance.now() - began) / 1000
     checked += dt
-    slow += dt > 0.024 ? 1 : dt < 0.0175 ? -0.5 : 0
+    slow += dt > 0.024 && mine < dt * 0.6 ? (warmed ? 1 : 0.5) : dt < 0.0175 ? -0.5 : 0 // while the sets are being made ready, less so
     slow = Math.max(0, slow)
-    
     if (checked > 2 && slow > 45 && density > 0.62) {
       density *= 0.82
       slow = 0
@@ -534,6 +561,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
   // costs nothing. It is drawn into a corner of the canvas just before the real picture covers it:
   // three.js makes other shaders for a hidden render target, and those would be no use here.
   let warming = null
+  let warmed = false
   let settled = 0
   const warmUp = async () => {
     for (const a of stage) {
@@ -551,6 +579,7 @@ export async function createWorld({ canvas, acts: makers, night, calm, emit, onL
       })
       await new Promise((r) => setTimeout(r, 34)) // let the picture on screen breathe
     }
+    warmed = true
     mark('warm')
   }
   const sketch = (a) => {

@@ -4,6 +4,7 @@
 // Whatever goes wrong, the world (world.js) simply makes its own.
 
 import * as THREE from 'three'
+import { createBaker } from './bake.js'
 
 export const newRenderer = (canvas) =>
   new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false })
@@ -28,8 +29,17 @@ function order(renderer, rooms) {
 }
 
 let early = null
+let baker = null
+/** The helper that works out shapes beside the page. Used up by the first world: a later one starts its own. */
+export function takeBaker() {
+  const b = baker ?? createBaker()
+  baker = null
+  return b
+}
+
 export function prepare() {
   if (early) return
+  baker ??= createBaker()
   try {
     const canvas = document.createElement('canvas')
     const renderer = newRenderer(canvas)

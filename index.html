@@ -46,7 +46,7 @@
       try {
         if (localStorage.getItem('sa-theme') === 'day') {
           document.documentElement.dataset.theme = 'day'
-          document.querySelector('meta[name="theme-color"]').content = '#e6e9ec'
+          document.querySelector('meta[name="theme-color"]').content = '#ecf1f4'
         }
       } catch (e) {}
     </script>
@@ -63,7 +63,7 @@
         background: #08090b;
       }
       html[data-theme='day'] {
-        background: #e6e9ec;
+        background: #ecf1f4;
       }
       #boot {
         position: fixed;
@@ -76,7 +76,7 @@
         animation: boot-fade 0.5s ease 13s forwards;
       }
       html[data-theme='day'] #boot {
-        background: #e6e9ec;
+        background: #ecf1f4;
         color: #12181e;
       }
       /* exactly the size of the 3D canvas, so the machine stands on the drawing */

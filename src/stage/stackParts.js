@@ -2,6 +2,7 @@
 // Each is one draw call; positions are written into plain arrays by acts/stack.js.
 
 import * as THREE from 'three'
+import { BACKDROP } from './holo.js'
 
 // Lines are drawn where they are, but tested a little further back, so they pass behind the chips they carry
 const behind = /* glsl */ `
@@ -35,16 +36,17 @@ export function createChips({ holo, count, none }) {
     alphaToCoverage: true,
     vertexShader: /* glsl */ `
       attribute vec4 aPos, aCell; attribute vec2 aState; attribute float aMono;
-      varying vec2 vP, vDay, vNight; varying vec2 vState; varying float vMono;
+      varying vec2 vP, vAt; varying vec2 vState; varying float vMono;
       void main() {
-        vP = position.xy; vDay = aCell.xy; vNight = aCell.zw; vState = aState; vMono = aMono;
+        vP = position.xy; vAt = aCell.zw; vState = aState; vMono = aMono;
         vec4 mv = modelViewMatrix * vec4(aPos.xyz, 1.);
         mv.xy += position.xy * aPos.w * .5;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uMap; uniform vec2 uGrid; uniform vec3 uGlow, uGround, uInk; uniform float uNight, uTime;
-      varying vec2 vP, vDay, vNight; varying vec2 vState; varying float vMono;
+      uniform sampler2D uMap; uniform vec2 uGrid; uniform vec3 uLight, uGround; uniform float uNight, uTime;
+      varying vec2 vP, vAt; varying vec2 vState; varying float vMono;
+      ${BACKDROP}
       void main() {
         vec2 q = abs(vP);
         float d = min(1. - max(q.x, q.y), (1.62 - q.x - q.y) * .7071); // corners cut
@@ -53,21 +55,21 @@ export function createChips({ holo, count, none }) {
         if (a < .01) discard;
         float lit = vState.x, hot = vState.y;
 
-        // a dark (or, by day, white) glass plate with a slanting reflection
+        // a dark glass plate with a slanting reflection
         float shine = smoothstep(-.1, .9, vP.y * .8 - vP.x * .35) * .5 + smoothstep(.03, .0, abs(vP.y * .8 - vP.x * .35 - .42)) * .22;
-        vec3 plate = mix(vec3(.93, .955, .965) - .06 * (1. - shine), vec3(.013, .019, .025) + vec3(.030, .046, .058) * shine, uNight);
-        plate = mix(plate, uGlow, hot * mix(.07, .1, uNight));
+        vec3 plate = vec3(.013, .019, .025) + vec3(.030, .046, .058) * shine;
+        plate = mix(plate, uLight, hot * .1);
         float edge = smoothstep(.055 + w, .055 - w * .3, d);
         float inner = exp(-max(0., d - .04) * 9.);
-        plate += uGlow * inner * mix(-.05, .13 + hot * .2, uNight);
-        plate = mix(plate, uGlow, edge * mix(.35, 1., max(hot, lit * .55)));
+        plate += uLight * inner * (.13 + hot * .2);
+        plate = mix(plate, uLight, edge * mix(.35, 1., max(hot, lit * .55)));
 
         vec2 uv = vP * (.74 - hot * .06) + .5; // the logo keeps some glass around it
-        vec4 logo = texture2D(uMap, mix(vDay, vNight, uNight) + clamp(uv, .01, .99) * uGrid, -.7);
+        vec4 logo = texture2D(uMap, vAt + clamp(uv, .01, .99) * uGrid, -.7);
         logo.a *= step(max(abs(uv.x - .5), abs(uv.y - .5)), .49);
-        vec3 ink = mix(logo.rgb, uInk, vMono);
+        vec3 ink = mix(logo.rgb, vec3(.807, .880, .913), vMono);
         vec3 c = mix(plate, ink, logo.a);
-        c = mix(uGround, c, mix(.3, 1., lit));
+        c = mix(backdrop(), c, mix(mix(.62, .3, uNight), 1., lit));
         gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
@@ -114,7 +116,7 @@ export function createRings({ holo, set, count }) {
           float body = exp(-abs(vS) * 5.) * trail * .5 + smoothstep(w * 2.4, w, abs(vS)) * trail;
           float n = vRing.z;
           float tick = n > 0. ? smoothstep(.02, .0, abs(fract(vT * n + .5) - .5) / n * 90.) * step(.2, vS) * step(vS, .8) : 0.;
-          float a = (line * .34 + body + tick * .4) * vRing.x * mix(.25, 1., vNear);
+          float a = (line * mix(.7, .34, uNight) + body + tick * .4) * vRing.x * mix(mix(.4, .25, uNight), 1., vNear);
           gl_FragColor = vec4(mix(uGlow, uInk, trail * line * .6 * uNight), clamp(a, 0., 1.) * uLevel);
           #include <colorspace_fragment>
         }`,

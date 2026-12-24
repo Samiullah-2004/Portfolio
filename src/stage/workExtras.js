@@ -63,9 +63,9 @@ export function createFloor({ holo, set, count }) {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(cos(a) * r, on * .05, sin(a) * r, 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform vec3 uGlow; uniform float uLevel; varying float vA;
+        uniform vec3 uGlow; uniform float uLevel, uNight; varying float vA;
         void main() {
-          gl_FragColor = vec4(uGlow * (1. + max(0., vA - .9) * .8), min(1., vA) * uLevel * .8);
+          gl_FragColor = vec4(uGlow * (1. + max(0., vA - .9) * .8), min(1., vA * mix(1.5, 1., uNight)) * uLevel * mix(.95, .8, uNight));
           #include <colorspace_fragment>
         }`,
     })
@@ -95,7 +95,7 @@ export function createPane({ holo, set, none }) {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 0., 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMap; uniform vec2 uSize; uniform vec3 uGlow, uGround; uniform float uShow, uLevel, uNight, uDim, uTime;
+        uniform sampler2D uMap; uniform vec2 uSize; uniform vec3 uLight, uBlack; uniform float uShow, uLevel, uDim;
         varying vec2 vUv, vP;
         float h(vec2 p) { return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5453); }
         void main() {
@@ -108,10 +108,10 @@ export function createPane({ holo, set, none }) {
           float at = (g.y / 9.) * .55 + h(g) * .4;
           float seen = smoothstep(at, at + .05, uShow * 1.45);
           float fresh = seen * (1. - smoothstep(at + .05, at + .45, uShow * 1.45));
-          vec3 c = mix(texture2D(uMap, vUv).rgb, uGround, uDim * mix(.25, 1., uNight));
-          c = mix(c, uGlow, fresh * .7);
+          vec3 c = mix(texture2D(uMap, vUv).rgb, uBlack, uDim);
+          c = mix(c, uLight, fresh * .7);
           float line = smoothstep(.022 + w, .012, d);
-          c = mix(c, uGlow, line * .75);
+          c = mix(c, uLight, line * .75);
           float a = inside * max(seen * .96, line * smoothstep(0., .25, uShow));
           if (a < .004) discard;
           gl_FragColor = vec4(c, a * uLevel);

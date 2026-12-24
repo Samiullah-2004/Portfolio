@@ -4,6 +4,7 @@
 import { isLand } from './land.js'
 
 const TAU = Math.PI * 2
+export const GAP = 0.0215 // between two plates, in radians
 
 /** Land between the grid's cells is blended, so coasts are smooth instead of stepped. */
 const land = (lat, lon) => {
@@ -258,6 +259,12 @@ export function sorted(shape) {
     part[to] = shape.part[from]
   })
   return { pos, nor, part }
+}
+
+/** All the numbers of the globe's plates: { home, shapes }. */
+export function cutGlobe() {
+  const home = globe(GAP)
+  return { home, shapes: [rings, cap, merge, seal].map((shape) => sorted(shape(home.length / 4))) }
 }
 
 /** Where the sun stands above the Earth at this moment, as a direction on the globe. */

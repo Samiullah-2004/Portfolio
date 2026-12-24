@@ -5,6 +5,8 @@
 import * as THREE from 'three'
 import { experiences } from '../../data/experience.js'
 import { BAY, bayMetal, bayStrips } from '../experienceBay.js'
+import { BACKDROP } from '../holo.js'
+import { geometry } from '../raw.js'
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const smooth = (a, b, x) => {
@@ -24,7 +26,7 @@ const rnd = (n) => {
 }
 
 export default function experience(core) {
-  const { holo, picture, quality } = core
+  const { holo, picture } = core
   const group = new THREE.Group()
   const set = holo.set()
   const U = {
@@ -33,6 +35,11 @@ export default function experience(core) {
     uGround: holo.u.uGround,
     uGlow: holo.u.uGlow,
     uInk: holo.u.uInk,
+    uLight: holo.u.uLight,
+    uBlack: holo.u.uBlack,
+    uRes: holo.u.uRes,
+    uPool: holo.u.uPool,
+    uShade: holo.u.uShade,
     uLevel: set.uLevel,
     uWake: { value: new THREE.Vector3() },
     uTall: { value: 1 },
@@ -76,7 +83,8 @@ export default function experience(core) {
       .replace('#include <project_vertex>', `#include <project_vertex>\nvDown = max(0., -(modelMatrix * instanceMatrix * vec4(transformed, 1.)).y + modelMatrix[3].y); vFar = -mvPosition.z;`)
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', /* glsl */ `#include <common>
-        uniform vec3 uGround, uGlow; uniform float uNight, uLevel, uTall; varying vec3 vB, vBN; varying float vW, vDown, vFar;
+        uniform vec3 uGround, uLight; uniform float uNight, uLevel, uTall; varying vec3 vB, vBN; varying float vW, vDown, vFar;
+        ${BACKDROP}
         // distance to the outline of a gate (straight posts, cut corners, lintel)
         float gate(vec2 p, vec2 h, float c) {
           p.x = abs(p.x);
@@ -100,31 +108,30 @@ export default function experience(core) {
           float lamp = pow(max(dot(n, toL * inversesqrt(l2)), 0.), 1.5) * 2.2 / (.8 + l2);
           vec3 up = vec3(0., .3, -.5) - vB;
           float ring = max(dot(n, normalize(up)), 0.) * .8 / (.6 + dot(up, up));
-          vec3 light = mix(uGlow, vec3(.85, .97, 1.), .35);
+          vec3 light = mix(uLight, vec3(.85, .97, 1.), .35);
           // brushed steel: fine lines, and a broad sheen that differs from plate to plate
           float grain = fract(sin(dot(floor(vB.xy * vec2(260., 7.)), vec2(12.9898, 78.233))) * 43758.5453);
           float band = .5 + .5 * sin(vB.y * 1.35 + vB.z * 3.1 + abs(vB.x) * 1.7);
           float deep = mix(1., .42, clamp(-vB.z / 1.9, 0., 1.));
-          gl_FragColor.rgb *= mix(1., (.42 + .9 * band * band) * (.86 + .28 * grain) * deep, uNight);
-          gl_FragColor.rgb = gl_FragColor.rgb * mix(.09, 1., vW) + light * diffuseColor.rgb * (near + lamp + ring) * vW * uNight;
-          // by day the metal is pale and lit from everywhere
-          float shade = (.56 + .3 * n.y + .2 * n.z + .12 * n.x) * mix(1., .72, clamp(-vB.z / 1.9, 0., 1.)) * (.86 + .2 * band);
-          vec3 day = diffuseColor.rgb * (.92 + .1 * grain) * shade + gl_FragColor.rgb * .25;
-          gl_FragColor.rgb = mix(day + vec3(.0, .12, .16) * near * vW, gl_FragColor.rgb, uNight);
+          gl_FragColor.rgb *= mix(1., (.42 + .9 * band * band) * (.86 + .28 * grain) * deep, 1.);
+          gl_FragColor.rgb = gl_FragColor.rgb * mix(mix(.6, .09, uNight), 1., vW) + light * diffuseColor.rgb * (near + lamp + ring) * vW;
+          // the same dark metal by day, with some of the room's light on it
+          float shade = (.5 + .34 * n.y + .3 * n.z + .14 * n.x) * deep * (.8 + .3 * band) * (.9 + .16 * grain);
+          gl_FragColor.rgb += diffuseColor.rgb * shade * .34 * (1. - uNight);
         }`)
       .replace('#include <colorspace_fragment>', /* glsl */ `
         {
           float haze = smoothstep(13., 46., vFar) * .75;
-          haze = max(haze, (1. - vW) * mix(.8, .25, uNight));
+          haze = max(haze, (1. - vW) * mix(.66, .25, uNight));
           haze = max(haze, vDown > 0. ? 1. - exp(-vDown * mix(1.9, .75, uTall * 3.85 - 2.85)) * mix(.8, .7, uNight) : 0.);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uGround, 1. - (1. - haze) * uLevel);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, backdrop(), 1. - (1. - haze) * uLevel);
         }
         #include <colorspace_fragment>`)
   }
   metal.onBeforeCompile = dress(false)
   metalBelow.onBeforeCompile = dress(true)
   metalBelow.customProgramCacheKey = () => 'bay-below'
-  const metalGeo = bayMetal()
+  const metalGeo = core.baked?.bay ? geometry(core.baked.bay) : bayMetal()
   shell.add(three(metalGeo, metal, 0))
   shellMirror.add(three(metalGeo, metalBelow, 0))
 
@@ -139,7 +146,7 @@ export default function experience(core) {
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uGlow; uniform float uLevel, uNight, uTime; varying vec2 vUv; varying float vW, vDown;
+      uniform vec3 uLight; uniform float uLevel, uTime; varying vec2 vUv; varying float vW, vDown;
       void main() {
         float e = abs(vUv.y), px = fwidth(vUv.y);
         float core = 1. - smoothstep(.05, .05 + px * 1.5, e);
@@ -148,9 +155,9 @@ export default function experience(core) {
         float lit = max(smoothstep(head, head - .22, vUv.x) * step(.001, vW), .09 * (1. - vW));
         float spark = exp(-pow((vUv.x - head + .1) * 11., 2.)) * smoothstep(1., .7, vW) * step(.01, vW);
         float run = exp(-pow((fract(uTime * .07) * 1.6 - .3 - vUv.x) * 9., 2.)) * .35 * vW;
-        float a = (core * (.72 + run) + halo * (1. + run) * mix(.35, 1., uNight)) * lit + (core + halo * 2.) * spark;
+        float a = (core * (.72 + run) + halo * (1. + run)) * lit + (core + halo * 2.) * spark;
         a *= vDown > 0. ? exp(-vDown * .8) * .55 : 1.;
-        gl_FragColor = vec4(mix(uGlow, vec3(.9, .98, 1.), core * .55 * uNight), a * uLevel);
+        gl_FragColor = vec4(mix(uLight, vec3(.9, .98, 1.), core * .55), a * uLevel);
         #include <colorspace_fragment>
       }`,
   })
@@ -174,6 +181,7 @@ export default function experience(core) {
         }`,
       fragmentShader: /* glsl */ `
         uniform vec3 uGround, uGlow, uWake, uBay[3]; uniform float uLevel, uNight, uWalk, uGuide; varying vec3 vP; varying float vZ;
+        ${BACKDROP}
         float seam(vec2 p, float s) { vec2 q = abs(fract(p / s + .5) - .5) * s, w = fwidth(p) * 1.1; vec2 l = 1. - smoothstep(w * .4, w * 1.4 + .006, q); return max(l.x, l.y) * (1. - smoothstep(.1, .5, max(w.x, w.y))); }
         void main() {
           vec2 p = vP.xz + vec2(0., -26.);
@@ -190,7 +198,8 @@ export default function experience(core) {
           float edge = smoothstep(33., 14., abs(p.x)) * smoothstep(46., 24., abs(vP.z));
           vec3 light = uGlow * (lit * .035 + s * (.004 + lit * .05) + ring * .4 + guide * .34);
           vec3 night = uGround + light;
-          vec3 day = mix(uGround * (1. + lit * .06), uGlow, clamp(s * (.05 + lit * .1) + ring * .55 + guide * .5, 0., 1.));
+          vec3 air = backdrop();
+          vec3 day = mix(mix(air, uGround, .16), uGlow, clamp(s * (.12 + lit * .22) + ring * .95 + guide, 0., 1.));
           gl_FragColor = vec4(mix(day, night, uNight), mix(.74, .58, uNight) * edge * uLevel);
           gl_FragColor.a = max(gl_FragColor.a, clamp(ring + guide, 0., 1.) * edge * uLevel);
           #include <colorspace_fragment>
@@ -214,7 +223,7 @@ export default function experience(core) {
       ${wakeOf}
       void main() { vUv = uv * 2. - 1.; vW = wakeOf(aBay); gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uGlow; uniform float uLevel, uTime, uNight; varying vec2 vUv; varying float vW;
+      uniform vec3 uLight; uniform float uLevel, uTime; varying vec2 vUv; varying float vW;
       float line(float x, float w) { float f = fwidth(x); return 1. - smoothstep(w, w + f * 1.4, abs(x)); }
       void main() {
         float r = length(vUv), a = atan(vUv.y, vUv.x) / 6.28318 + .5;
@@ -225,7 +234,7 @@ export default function experience(core) {
         float b = fract((a - uTime * .012) * 3.);
         o += line(r - .64, .014) * step(b, .62) * .8;
         o += exp(-pow((r - .84) * 9., 2.)) * .35 + (1. - smoothstep(.0, .84, r)) * .16;
-        gl_FragColor = vec4(uGlow, min(o, 1.) * sweep * uLevel * step(.01, vW) * mix(.8, .95, uNight));
+        gl_FragColor = vec4(uLight, min(o, 1.) * sweep * uLevel * step(.01, vW) * .95);
         #include <colorspace_fragment>
       }`,
   })
@@ -248,9 +257,9 @@ export default function experience(core) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uGlow; uniform float uLevel, uNight; varying float vW, vY, vF;
+      uniform vec3 uLight; uniform float uLevel; varying float vW, vY, vF;
       void main() {
-        gl_FragColor = vec4(uGlow, pow(vF, 2.4) * mix(.035, .2, vY * vY) * smoothstep(.3, 1., vW) * uLevel * mix(.55, .8, uNight));
+        gl_FragColor = vec4(uLight, pow(vF, 2.4) * mix(.035, .2, vY * vY) * smoothstep(.3, 1., vW) * uLevel * .8);
         #include <colorspace_fragment>
       }`,
   })
@@ -284,7 +293,7 @@ export default function experience(core) {
           gl_Position = projectionMatrix * viewMatrix * w;
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D map; uniform float uHas, uShow, uFront, uAlpha, uAspect, uLevel, uNight, uTime, uTall; uniform vec3 uGlow, uGround; varying vec2 vUv; varying float vDown;
+        uniform sampler2D map; uniform float uHas, uShow, uFront, uAlpha, uAspect, uLevel, uNight, uTime, uTall; uniform vec3 uLight; varying vec2 vUv; varying float vDown;
         void main() {
           vec2 q = (vUv - .5) * vec2(uAspect, 1.), h = vec2(uAspect, 1.) * .5;
           vec2 e = h - abs(q);
@@ -297,12 +306,11 @@ export default function experience(core) {
           float hot = exp(-pow(rise * 22., 2.)) * step(uShow, .995);
           vec3 c = texture2D(map, vUv).rgb;
           float lum = dot(c, vec3(.3, .6, .1));
-          c = mix(c, uGlow * (lum * .8 + .02), (1. - uFront) * .45);    // the ones behind are still half light
+          c = mix(c, uLight * (lum * .8 + .02), (1. - uFront) * .45);    // the ones behind are still half light
           c *= mix(.42, mix(1., .93, uNight), uFront);
-          c = mix(c, mix(uGround, c, .55 + .45 * uFront), 1. - uNight);
           float sheen = exp(-pow((vUv.x + vUv.y * .35 - fract(uTime * .035) * 3.) * 5., 2.)) * .05 * uFront;
-          c += sheen * uGlow + uGlow * hot * 1.4;
-          c = mix(c, uGlow, line * mix(.35, .85, uFront));
+          c += sheen * uLight + uLight * hot * 1.4;
+          c = mix(c, uLight, line * mix(.35, .85, uFront));
           float a = inside * max(drawn * mix(.12, mix(.8, .985, uFront), uHas), max(hot, line * drawn)) * uAlpha;
           if (vDown > .5) a *= .34 * smoothstep(mix(.45, 1.1, uTall * 3.85 - 2.85), 0., vUv.y);
           gl_FragColor = vec4(c, a * uLevel);
@@ -330,7 +338,7 @@ export default function experience(core) {
     asked = true
     for (const p of panes) {
       try {
-        const t = await picture(p.url, { width: quality === 'low' ? 900 : 1280 })
+        const t = await picture(p.url, { width: 1280 })
         p.own.map.value = t
         p.aspect = p.own.uAspect.value = t.image.width / t.image.height
         p.own.uHas.value = 1
@@ -528,9 +536,9 @@ export default function experience(core) {
       }
     },
     theme(night) {
-      metal.color.set(night ? '#59626a' : '#b7c1c9')
+      metal.color.set(night ? '#59626a' : '#76828c')
       metalBelow.color.copy(metal.color)
-      metal.envMapIntensity = night ? 0.7 : 0.5
+      metal.envMapIntensity = night ? 0.7 : 1
     },
   }
   layout(core.size)

@@ -60,7 +60,7 @@ const Hero = () => {
       )}
       <div className="wrap relative z-10 pb-[max(1.1rem,env(safe-area-inset-bottom))]">
         {/* above the name: the tall boxes of its letters reach over these links and would take the clicks */}
-        <div ref={words} className="relative z-10 w-fit">
+        <div ref={words} data-veil="" className="relative z-10 w-fit">
           <p className="settle hero-words text-[clamp(1.02rem,1.25vw,1.2rem)] leading-[1.45] text-ink sideways:text-[0.9rem]" style={{ '--d': '900ms' }}>
             I turn ideas into live web products. Design, code, payments and AI features, all handled by one full-stack developer.{' '}
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="link whitespace-nowrap py-2">
@@ -74,7 +74,7 @@ const Hero = () => {
             </TLink>
           </p>
         </div>
-        <h1 className="hero-name" aria-label={site.name}>
+        <h1 data-veil="" className="hero-name" aria-label={site.name}>
           <span aria-hidden="true">
             <Letters text={site.name} />
           </span>

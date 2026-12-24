@@ -25,10 +25,30 @@ const useSection = (home) => {
   return home ? id : ''
 }
 
+/** Whether words that reach the menu's free part (marked data-veil) are near the bar. */
+const useCover = (home) => {
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    if (!home) return
+    const inside = new Set()
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => inside[e.isIntersecting ? 'add' : 'delete'](e.target))
+        setNear(inside.size > 0)
+      },
+      { rootMargin: '0px 0px -82% 0px' }
+    )
+    document.querySelectorAll('[data-veil]').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [home])
+  return home && near
+}
+
 const Nav = () => {
   const { pathname, key } = useLocation()
   const home = pathname === '/'
   const section = useSection(home)
+  const cover = useCover(home)
   const open = useOpen()
   const time = useLahoreTime()
   // Remember where the menu was opened, so any change of page closes it
@@ -81,8 +101,9 @@ const Nav = () => {
   return (
     <>
       <header
+        data-cover={cover || undefined}
         className={`fixed inset-x-0 top-0 z-[100] transition-[opacity,background-color] duration-500 ${open ? '' : 'opacity-0'} ${
-          menu ? 'bg-ground' : scrolled ? 'nav-veil' : ''
+          menu ? 'bg-ground' : scrolled ? `nav-veil ${home ? 'veil-words' : ''}` : ''
         }`}
       >
         <div className="wrap flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">

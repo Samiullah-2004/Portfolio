@@ -22,7 +22,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t)
 }
 
-export default function stack({ holo, quality, size, emit, renderer, camera }) {
+export default function stack({ holo, size, emit, renderer, camera }) {
   const group = new THREE.Group()
   const set = holo.set()
   const none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1)
@@ -30,7 +30,7 @@ export default function stack({ holo, quality, size, emit, renderer, camera }) {
   const chips = createChips({ holo, count: N, none })
   const rings = createRings({ holo, set, count: layerCount * 2 })
   const threads = createThreads({ holo, set, count: MAX_PAIRS })
-  const heart = set.glow({ size: 4.4, opacity: 0.4, day: 0.12 })
+  const heart = set.glow({ size: 4.4, opacity: 0.4, day: 0.5, shine: true })
   heart.position.z = -0.6
   group.add(chips.mesh, rings.mesh, threads.mesh, heart)
 
@@ -81,7 +81,7 @@ export default function stack({ holo, quality, size, emit, renderer, camera }) {
   const build = async (icons) => {
     if (building) return // the logos never change; coming back to this page needs no new picture of them
     building = true
-    const atlas = await createAtlas(tools, icons, { cell: quality === 'low' ? 112 : 144, renderer })
+    const atlas = await createAtlas(tools, icons, { cell: 144, renderer })
     chips.u.uMap.value = atlas.map
     chips.u.uGrid.value = atlas.grid
     chips.aCell.array.set(atlas.cells)

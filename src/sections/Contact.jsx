@@ -81,6 +81,7 @@ const Contact = () => {
 
             <div
               ref={field}
+              data-veil=""
               className={
                 plain
                   ? 'mt-6 print:hidden'

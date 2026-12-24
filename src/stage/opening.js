@@ -33,11 +33,17 @@ export function createOpening(world) {
   const { core, reactor } = world
   const { renderer, holo, size } = core
   const night = holo.night
-  const low = core.quality === 'low'
   const scene = new THREE.Scene()
   const ground = new THREE.Color().copy(holo.u.uGround.value)
   scene.background = ground
   scene.environment = core.env
+  // by day the drawing stands on bright paper; as the metal comes, the shade grows behind it (holo.js)
+  const pool = night ? null : new THREE.Mesh(holo.back.geometry, holo.back.material)
+  if (pool) {
+    pool.frustumCulled = false
+    pool.renderOrder = -1000
+    scene.add(pool)
+  }
   const camera = new THREE.PerspectiveCamera(LENS, 1, 0.02, 80)
   const g = reactor.group
   g.position.set(0, 0, 0)
@@ -63,7 +69,7 @@ export function createOpening(world) {
 
   const u = {
     uA: { value: 0 }, uT: { value: 0 }, uSplit: { value: 0 }, uWeave: { value: 0 }, uBlow: { value: 0 }, uAge: { value: BUILD[1] - BUILD[0] },
-    uLine: { value: new THREE.Color(night ? '#bae8fa' : '#143a4e') }, uHead: { value: new THREE.Color(night ? '#eafaff' : '#0b6c86') }, uCool: { value: new THREE.Color(night ? '#6fd9ff' : '#0b6c86') },
+    uLine: { value: new THREE.Color(night ? '#bae8fa' : '#0a2638') }, uHead: { value: new THREE.Color(night ? '#eafaff' : '#005c80') }, uCool: { value: new THREE.Color(night ? '#6fd9ff' : '#005c80') },
     uPx: { value: 1 }, uShow: { value: 1 }, uPulse: { value: 0 }, uPower: { value: 0 },
   }
   const light = (o) => new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: night ? THREE.AdditiveBlending : THREE.NormalBlending, ...o })
@@ -101,7 +107,7 @@ export function createOpening(world) {
     }
     plan.forEach((l) => {
       const end = landing(l.k)
-      both(l).forEach((p) => p.forEach((q, i) => seg([...q, l.z], [...p[(i + 1) % p.length], l.z], [0.28, 0.46, 0.8][l.w], end, l.k)))
+      both(l).forEach((p) => p.forEach((q, i) => seg([...q, l.z], [...p[(i + 1) % p.length], l.z], (night ? [0.28, 0.46, 0.8] : [0.6, 0.85, 1])[l.w], end, l.k)))
     })
     for (let i = 0; i < 6; i++) {
       const w = (i * Math.PI) / 3 + Math.PI / 6
@@ -185,7 +191,7 @@ export function createOpening(world) {
   // ── where a part hits home: sparks and a hairline ring ───────────────────
   {
     const pos = [], dir = [], born = [], kind = []
-    const spark = low ? 9 : 16
+    const spark = 16
     reactor.parts.forEach((p) => {
       const b = p.geo.boundingBox
       const rx = (b.max.x - b.min.x) / 2, ry = (b.max.y - b.min.y) / 2
@@ -245,7 +251,7 @@ export function createOpening(world) {
 
   // ── nanoparticles: two streams wind in and weave along every seam ────────
   {
-    const count = low ? 4000 : 9000
+    const count = 9000
     const segs = []
     let total = 0
     plan.forEach((l) => {
@@ -358,7 +364,7 @@ export function createOpening(world) {
     // lit on its inner edges
     geo.setAttribute('aSpill', new THREE.BufferAttribute(Float32Array.from({ length: p.count }, (_, i) => Math.max(0.04, -(nor.getX(i) * p.getX(i) + nor.getY(i) * p.getY(i)) * 3)), 1))
     const n = 25
-    const frames = new THREE.InstancedMesh(geo, reactor.materials.metal, n)
+    const frames = new THREE.InstancedMesh(geo, reactor.materials.many, n)
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0, 0, 1), at = new THREE.Vector3(), sc = new THREE.Vector3()
     for (let i = 0; i < n; i++) {
       const k = i / (n - 1)
@@ -452,7 +458,13 @@ export function createOpening(world) {
     // parts come out of the dark; at the end the light itself swallows everything
     reactor.uniforms.uAir.value.x = D + 0.5 - smooth(0.35, 0.75, dive) * (D - 0.4)
     reactor.uniforms.uAir.value.y = D + 8.5 - smooth(0.35, 0.95, dive) * (D - 0.5)
-    reactor.uniforms.uAirC.value.copy(ground).lerp(blue, smooth(0.15, 0.5, dive)).lerp(white, smooth(0.6, 1, dive))
+    let far = 0
+    if (pool) {
+      far = smooth(0.1, 1.5, T) * (1 - smooth(0.45, 0.9, dive)) * 0.95
+      renderer.getDrawingBufferSize(holo.u.uRes.value)
+      holo.u.uPool.value.set(0, drop * (1 - smooth(0.2, 1, dive)), size.compact ? 0.8 : 1.05, far)
+    }
+    reactor.uniforms.uAirC.value.copy(ground).lerp(holo.u.uShade.value, far * 0.6).lerp(blue, smooth(0.15, 0.5, dive)).lerp(white, smooth(0.6, 1, dive))
     sun.material.uniforms.uFill.value = smooth(0.55, 1, dive)
     renderer.render(scene, camera)
 
@@ -534,7 +546,7 @@ export function createOpening(world) {
       })
       tunnel.traverse((o) => {
         o.geometry?.dispose()
-        if (o.material && o.material !== reactor.materials.metal) o.material.dispose()
+        if (o.material && o.material !== reactor.materials.metal && o.material !== reactor.materials.many) o.material.dispose()
       })
     },
   }

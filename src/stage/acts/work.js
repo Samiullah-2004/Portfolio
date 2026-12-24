@@ -52,7 +52,7 @@ const PANES = {
   ],
 }
 
-export default function work({ holo, picture, quality, size, emit, renderer }) {
+export default function work({ holo, picture, size, emit, renderer }) {
   const group = new THREE.Group()
   const rig = new THREE.Group()
   group.add(rig)
@@ -62,13 +62,13 @@ export default function work({ holo, picture, quality, size, emit, renderer }) {
   const floor = createFloor({ holo, set, count: steps.length + 1 })
   floor.mesh.position.set(0, LENS.y - 0.42, LENS.z)
   const panes = [0, 1, 2].map(() => createPane({ holo, set, none: screen.none }))
-  const lamp = set.glow({ size: 2.3, opacity: 0.55, day: 0.12 })
+  const lamp = set.glow({ size: 2.3, opacity: 0.55, day: 0.7, shine: true })
   lamp.position.copy(LENS)
   rig.add(screen.group, floor.mesh, lamp, ...panes.map((p) => p.mesh))
 
   // ── pictures ───────────────────────────────────────────────────────────
   // just enough pixels for this window, rounded so a small change of size keeps the same files
-  const pixels = () => Math.min(quality === 'low' ? 1200 : 1600, Math.max(800, Math.ceil((W * shot.ppu * size.dpr * 1.25) / 200) * 200))
+  const pixels = () => Math.min(1600, Math.max(800, Math.ceil((W * shot.ppu * size.dpr * 1.25) / 200) * 200))
   // the graphics card has the picture now: let the copy in memory go
   const slim = (t) => {
     if (t.userData.aspect) return t
